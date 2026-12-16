@@ -7,30 +7,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #f3f6fa;
+      --bg: #faf6f2;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #dde5ef;
-      --border-strong: #c5d1e0;
-      --text: #0f172a;
-      --text-muted: #52627a;
-      --navy: #0f3d6e;
-      --navy-hover: #0a2d52;
-      --navy-soft: #e8f1fb;
-      --emerald: #0d7a5f;
-      --emerald-soft: #e6f6f0;
+      --surface-soft: #fff8f2;
+      --border: #efe2d6;
+      --border-strong: #dec8b4;
+      --text: #231811;
+      --text-muted: #6f5c4e;
+      --navy: #c85a17;
+      --navy-hover: #a8480f;
+      --navy-soft: #fff1e6;
+      --emerald: #0f766e;
+      --emerald-soft: #e6f5f2;
       --amber: #b45309;
       --amber-soft: #fef3c7;
       --rose: #be123c;
       --rose-soft: #ffe4e6;
-      --indigo: #3730a3;
-      --indigo-soft: #eef2ff;
+      --indigo: #9a3412;
+      --indigo-soft: #ffedd5;
       --radius: 12px;
       --radius-sm: 8px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 1px 2px rgba(67, 32, 10, 0.05);
+      --shadow-md: 0 6px 20px rgba(67, 32, 10, 0.08);
       --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
@@ -62,13 +63,30 @@
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--navy-hover); }
     .btn-success { background: var(--emerald); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #095e49; }
+    .btn-success:hover:not(:disabled) { background: #0b5d57; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border-strong); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--navy); color: var(--navy); }
     .btn-ghost { background: transparent; color: var(--text-muted); }
-    .btn-ghost:hover:not(:disabled) { background: rgba(15, 61, 110, 0.07); color: var(--navy); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(200, 90, 23, 0.08); color: var(--navy); }
     .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 12.5px; }
     .btn-block { width: 100%; }
+    .btn-danger-outline { background: #fff; color: var(--rose); border-color: #fda4af; }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--rose-soft); border-color: var(--rose); }
+    .btn-warn-outline { background: #fff; color: var(--amber); border-color: #fcd34d; }
+    .btn-warn-outline:hover:not(:disabled) { background: var(--amber-soft); border-color: var(--amber); }
+    .revert-banner {
+      background: #f0faf7; border: 1px solid #99d8c4; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px;
+    }
+    .revert-banner-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .draft-restore-banner {
+      background: var(--navy-soft); border: 1px solid #f4c29a; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--navy);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .autosave-tag {
+      font-size: 11px; font-weight: 700; color: var(--emerald); margin-top: 3px;
+    }
 
     /* Inputs */
     .input, .select, .textarea {
@@ -79,7 +97,7 @@
     }
     .input:focus, .select:focus, .textarea:focus {
       outline: none; border-color: var(--navy);
-      box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
+      box-shadow: 0 0 0 3px rgba(200, 90, 23, 0.15);
     }
     .textarea { min-height: 76px; resize: vertical; }
     .field-label {
@@ -99,27 +117,29 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-rose { background: var(--rose-soft); color: var(--rose); }
     .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
-    .badge-slate { background: #e8eef5; color: #475569; }
+    .badge-slate { background: #f3eae2; color: #6b5648; }
 
     /* Login View */
     .login-shell {
       min-height: 100vh; display: flex; align-items: center; justify-content: center;
       padding: 20px;
-      background: linear-gradient(160deg, #0b2d52 0%, #134b85 52%, #1d6396 100%);
+      background: linear-gradient(155deg, #fff6ee 0%, #fde6d2 52%, #f8cfb0 100%);
     }
     .login-card {
       width: 100%; max-width: 400px;
       background: var(--surface); border-radius: 16px;
-      padding: 28px 24px; box-shadow: 0 20px 50px rgba(8, 22, 44, 0.35);
+      border: 1px solid #f2dac4;
+      padding: 28px 24px; box-shadow: 0 18px 44px rgba(154, 68, 18, 0.14);
     }
     .brand-mark {
       display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
     }
     .brand-icon {
       width: 46px; height: 46px; border-radius: 12px;
-      background: var(--navy); color: #fff;
+      background: linear-gradient(135deg, #c85a17 0%, #e0762e 100%); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; letter-spacing: -0.02em; flex-shrink: 0;
+      font-weight: 800; font-size: 15px; letter-spacing: -0.02em; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(200, 90, 23, 0.24);
     }
     .brand-title h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
     .brand-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
@@ -135,121 +155,185 @@
       font-size: 13px; font-weight: 600; margin-bottom: 14px;
     }
     .alert-error { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
-    .alert-info { background: var(--navy-soft); color: var(--navy); border: 1px solid #bfdbfe; }
+    .alert-info { background: var(--navy-soft); color: var(--navy); border: 1px solid #f4c29a; }
     .alert-warn { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
 
     /* Top Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: var(--navy); color: #fff;
-      padding: 11px 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+      background: linear-gradient(135deg, #c85a17 0%, #dc7028 100%); color: #fff;
+      padding: 10px 14px; box-shadow: 0 2px 12px rgba(146, 64, 14, 0.22);
     }
     .topbar-inner {
       max-width: 1120px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .topbar-user { min-width: 0; }
+    .topbar-user { min-width: 0; flex: 1; }
     .topbar-title {
       font-size: 14.5px; font-weight: 800; margin: 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .topbar-sub {
-      font-size: 12px; opacity: 0.85; margin: 1px 0 0;
+      font-size: 11.5px; opacity: 0.85; margin: 1px 0 0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .btn-top {
       background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2);
-      min-height: 34px; padding: 5px 10px; border-radius: 8px;
+      min-height: 33px; padding: 5px 9px; border-radius: 8px;
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .btn-top:hover { background: rgba(255,255,255,0.24); }
+    @media (max-width: 480px) {
+      .topbar { padding: 9px 10px; }
+      .topbar-title { font-size: 13.5px; }
+      .btn-top { padding: 4px 7px; font-size: 11.5px; min-height: 30px; }
+    }
 
     /* Main Container */
-    .container { max-width: 1120px; margin: 0 auto; padding: 14px 14px 48px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 12px 12px 44px; }
 
     /* KPI Strip */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
     }
-    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; } }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow-sm);
+      border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow-sm);
     }
-    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-val { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.2; }
-    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
-    .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .progress-track { height: 6px; background: #f2e4d8; border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.3s ease; }
+    @media (max-width: 480px) {
+      .kpi-card { padding: 8px 10px; }
+      .kpi-val { font-size: 17px; }
+    }
 
     /* SLS Selector Strip */
     .sls-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
-      scrollbar-width: thin;
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 10px;
+      scrollbar-width: thin; -webkit-overflow-scrolling: touch;
     }
     .sls-chip {
       flex: 0 0 auto; text-align: left;
       background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: 10px; padding: 8px 12px; cursor: pointer;
-      transition: all 0.15s ease; min-width: 175px;
+      border-radius: 10px; padding: 7px 11px; cursor: pointer;
+      transition: all 0.15s ease; min-width: 158px;
     }
     .sls-chip.active {
       background: var(--navy); color: #fff; border-color: var(--navy);
-      box-shadow: 0 4px 12px rgba(15, 61, 110, 0.22);
+      box-shadow: 0 4px 12px rgba(200, 90, 23, 0.24);
     }
-    .sls-chip-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
-    .sls-chip-sub { font-size: 11.5px; opacity: 0.8; margin-top: 2px; }
+    .sls-chip-title { font-size: 12px; font-weight: 800; line-height: 1.25; }
+    .sls-chip-sub { font-size: 11px; opacity: 0.82; margin-top: 2px; }
 
     .sls-info-banner {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12.5px;
+      border-radius: var(--radius); padding: 9px 12px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; line-height: 1.4;
     }
 
     /* Tabs & Filter Bar */
     .toolbar {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+      border-radius: var(--radius); padding: 10px; margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
     .tab-row {
-      display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+      display: flex; gap: 6px; margin-bottom: 9px; border-bottom: 1px solid var(--border); padding-bottom: 9px;
     }
     .tab-btn {
       flex: 1; min-height: 38px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: var(--surface-soft);
-      font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--text-muted);
-      cursor: pointer; padding: 6px 10px; transition: all 0.15s ease;
+      font-family: var(--font); font-size: 12.5px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; padding: 6px 8px; transition: all 0.15s ease;
     }
     .tab-btn.active {
       background: var(--navy); color: #fff; border-color: var(--navy);
     }
-    .filter-row { display: grid; grid-template-columns: 1fr 165px 175px; gap: 8px; }
-    @media (max-width: 680px) { .filter-row { grid-template-columns: 1fr; } }
+    .filter-row { display: grid; grid-template-columns: 1fr 160px 160px; gap: 7px; }
+    @media (max-width: 680px) {
+      .filter-row { grid-template-columns: 1fr 1fr; }
+      .filter-row > input { grid-column: 1 / -1; }
+    }
 
-    /* Record Cards */
-    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    /* List Meta & Pagination */
+    .list-meta-bar {
+      scroll-margin-top: 66px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .list-count-txt { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .per-page-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .per-page-select {
+      width: auto; min-height: 30px; padding: 3px 8px; font-size: 12px;
+      border-radius: 7px; border: 1px solid var(--border-strong); background: #fff; color: var(--text);
+      font-family: var(--font); font-weight: 700;
+    }
+
+    .pager-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pager-bar.top-pager { margin-bottom: 8px; padding: 6px 9px; }
+    .pager-bar.bottom-pager { margin-top: 12px; position: sticky; bottom: 8px; z-index: 25; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12); }
+    .pager-pages { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .pager-btn {
+      min-width: 36px; min-height: 36px; padding: 0 10px;
+      border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--text);
+      font-family: var(--font); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pager-btn:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); background: var(--navy-soft); }
+    .pager-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .pager-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pager-ellipsis { font-size: 12px; color: var(--text-muted); padding: 0 3px; font-weight: 700; }
+    .pager-jump {
+      display: none; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--text-muted);
+    }
+    @media (max-width: 540px) {
+      .pager-pages { display: none; }
+      .pager-jump { display: flex; }
+      .pager-btn { min-height: 38px; padding: 0 12px; font-size: 12.5px; }
+    }
+
+    /* Record Cards (Compact Mobile-First) */
+    .card-list { display: flex; flex-direction: column; gap: 8px; }
     .rec-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 13px 14px;
+      border-radius: var(--radius); padding: 11px 12px;
       box-shadow: var(--shadow-sm); transition: border-color 0.15s ease;
     }
     .rec-card.done { background: #fbfefd; border-color: #b7e4d5; }
-    .rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .rec-name { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; line-height: 1.3; }
-    .rec-alt { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-    .rec-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .rec-name { font-size: 14px; font-weight: 800; color: var(--text); margin: 0; line-height: 1.3; }
+    .rec-num {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: var(--text-muted); margin-right: 4px;
+    }
+    .rec-alt { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .rec-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 6px; }
     .rec-meta {
-      font-size: 12.5px; color: var(--text-muted);
-      display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px;
+      font-size: 12px; color: var(--text-muted);
+      display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; line-height: 1.35;
     }
     .rec-actions {
-      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between;
-      border-top: 1px solid var(--border); padding-top: 9px;
+      display: flex; gap: 7px; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border); padding-top: 8px;
     }
-    .rec-actions-left { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rec-actions .btn-verif { margin-left: auto; }
+    @media (max-width: 520px) {
+      .rec-actions .btn { min-height: 38px; font-size: 12.5px; }
+      .rec-actions .btn-verif { flex: 1; }
+    }
 
     /* Admin Table */
     .table-wrap {
@@ -258,13 +342,13 @@
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
-      background: #f1f5f9; color: var(--text-muted); font-weight: 700;
+      background: #fdf4ec; color: var(--text-muted); font-weight: 700;
       text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
       white-space: nowrap; font-size: 12px;
     }
     td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f8fafc; }
+    tr:hover td { background: #fff9f4; }
 
     /* Modal / Sheet Drawer */
     .modal-backdrop {
@@ -277,7 +361,7 @@
       .modal-backdrop { align-items: center; padding: 20px; }
     }
     .modal-panel {
-      width: 100%; max-width: 760px; max-height: 94vh;
+      width: 100%; max-width: 760px; max-height: 94vh; max-height: 94dvh;
       background: var(--surface);
       border-radius: 16px 16px 0 0;
       display: flex; flex-direction: column;
@@ -286,18 +370,28 @@
     }
     @media (min-width: 720px) { .modal-panel { border-radius: 16px; max-height: 90vh; } }
     .modal-header {
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
       background: #fff;
     }
-    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; }
+    .modal-header h2 { margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.3; word-break: break-word; }
     .modal-body {
-      padding: 16px 18px; overflow-y: auto; flex: 1;
-      background: #f8fafc;
+      padding: 14px 14px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch;
+      background: #faf6f2;
     }
     .modal-footer {
-      padding: 12px 18px; border-top: 1px solid var(--border);
-      background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    @media (max-width: 540px) {
+      .modal-footer { flex-direction: column; align-items: stretch; }
+      .modal-footer > div:first-child { justify-content: space-between; width: 100%; }
+      .modal-footer > div:first-child select { flex: 1; }
+      .modal-footer > div:last-child { width: 100%; }
+      .modal-footer > div:last-child #btnSaveVerif { flex: 1; }
+      .input, .select, .textarea { font-size: 16px; }
+      body { overflow-x: hidden; }
     }
 
     /* Comparison Box */
@@ -307,7 +401,7 @@
     @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
     .compare-box {
       background: #fff; border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 12.5px;
+      border-radius: 10px; padding: 10px 12px; font-size: 12.5px; word-break: break-word;
     }
     .compare-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
     .tag-se { color: var(--indigo); }
@@ -316,18 +410,18 @@
     /* Questionnaire Sections */
     .q-section {
       background: #fff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      border-radius: 12px; padding: 13px; margin-bottom: 12px;
     }
     .q-sec-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
       margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
     .q-sec-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin: 0; }
     .q-item {
-      padding: 10px 0; border-bottom: 1px dashed #e2e8f0;
+      padding: 10px 0; border-bottom: 1px dashed #ead8c8;
     }
     .q-item:last-child { border-bottom: none; padding-bottom: 2px; }
-    .q-text { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .q-text { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 8px; word-break: break-word; }
     .q-code {
       display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
       background: var(--navy-soft); color: var(--navy);
@@ -336,7 +430,7 @@
     .q-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
     .opt-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .opt-btn {
-      min-height: 44px; padding: 8px 12px;
+      min-height: 44px; padding: 8px 10px;
       border-radius: 9px; border: 1.5px solid var(--border-strong);
       background: #fff; color: var(--text);
       font-family: var(--font); font-size: 13.5px; font-weight: 700;
@@ -344,7 +438,7 @@
     }
     .opt-btn:hover { border-color: var(--navy); background: var(--surface-soft); }
     .opt-btn.selected-1 { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .opt-btn.selected-2 { background: #334155; color: #fff; border-color: #334155; }
+    .opt-btn.selected-2 { background: #6b4e3d; color: #fff; border-color: #6b4e3d; }
     .stop-pill {
       margin-top: 8px; padding: 7px 10px; border-radius: 8px;
       background: var(--emerald-soft); color: var(--emerald);
@@ -362,8 +456,8 @@
       margin-bottom: 8px; overflow: hidden; background: #fff;
     }
     .ak-head {
-      padding: 10px 12px; background: #f8fafc;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: #fff9f4;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
       cursor: pointer; font-weight: 700; font-size: 13px;
     }
     .ak-body { padding: 10px 12px; border-top: 1px solid var(--border); }
@@ -389,14 +483,14 @@
       text-align: center; padding: 48px 20px; color: var(--text-muted); font-weight: 600;
     }
     .spinner {
-      width: 24px; height: 24px; border: 3px solid #cbd5e1; border-top-color: var(--navy);
+      width: 24px; height: 24px; border: 3px solid #eed9c6; border-top-color: var(--navy);
       border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; vertical-align: middle;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 120; background: #0f172a; color: #fff;
+      z-index: 120; background: #3a2417; color: #fff;
       padding: 11px 18px; border-radius: 10px;
       font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.28);
       max-width: 92vw; text-align: center;
@@ -471,6 +565,30 @@
       <div id="adminPane" class="hidden">
         <div id="adminKpi" class="kpi-grid"></div>
 
+        <div class="toolbar" style="margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:var(--navy);">Export Hasil Verifikasi (Siap Input Data Entri)</div>
+              <div style="font-size:12px; color:var(--text-muted);">Unduh hasil RLK-RLAK, RLU, GPS Tagging, &amp; Rekap Progres langsung ke Excel (.xlsx) atau CSV.</div>
+            </div>
+            <div id="exportStatusTxt" style="font-size:12px; font-weight:700; color:var(--emerald);"></div>
+          </div>
+          <div class="filter-row" style="margin-bottom:8px;">
+            <select id="expPetugas" class="select">
+              <option value="ALL">Semua Petugas (38 SLS)</option>
+            </select>
+            <select id="expOnlyDone" class="select">
+              <option value="DONE">Hanya Selesai Diverifikasi</option>
+              <option value="ALL">Semua Data (Selesai + Belum)</option>
+            </select>
+            <button id="btnExpXlsx" type="button" class="btn btn-success" onclick="runAdminExport('xlsx')">Export Excel (.xlsx)</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="btnExpCsvRlk" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlk')">Unduh CSV RLK-RLAK</button>
+            <button id="btnExpCsvRlu" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlu')">Unduh CSV RLU</button>
+          </div>
+        </div>
+
         <div class="toolbar">
           <div class="tab-row">
             <button id="admTabPet" class="tab-btn active" onclick="setAdminTab('petugas')">Progres per Petugas</button>
@@ -491,6 +609,10 @@
         </div>
 
         <div id="officerKpi" class="kpi-grid"></div>
+        <div id="localDraftsBanner" class="alert-box alert-warn hidden" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span id="localDraftsMsg"></span>
+          <button type="button" class="btn btn-sm btn-outline" onclick="showOnlyLocalDrafts()">Lihat Draft</button>
+        </div>
 
         <div id="slsStrip" class="sls-strip"></div>
         <div id="slsInfoBanner" class="sls-info-banner hidden"></div>
@@ -507,21 +629,32 @@
               <option value="Belum">Belum Selesai</option>
               <option value="Selesai">Sudah Selesai</option>
               <option value="NO_GPS">Belum GPS Tag</option>
+              <option value="HAS_DRAFT">Ada Draft Lokal</option>
             </select>
             <select id="fltStatus" class="select" onchange="resetPageAndRender()">
-              <option value="ALL">Semua Status PES/SE</option>
+              <option value="ALL">Semua Status</option>
               <option value="Mungkin Match">Mungkin Match</option>
-              <option value="Hanya ada di PES">Hanya ada di PES</option>
-              <option value="Hanya ada di SE">Hanya ada di SE</option>
+              <option value="Hanya ada di PES">Hanya di PES</option>
+              <option value="Hanya ada di SE">Hanya di SE</option>
             </select>
           </div>
         </div>
 
-        <div id="listCountInfo" style="font-size:12.5px; color:var(--text-muted); font-weight:600; margin-bottom:8px;"></div>
-        <div id="recordList" class="card-list"></div>
-        <div id="loadMoreWrap" style="text-align:center; margin-top:14px;" class="hidden">
-          <button class="btn btn-outline" onclick="loadMoreRecords()">Muat 40 Data Berikutnya</button>
+        <div id="listAnchor" class="list-meta-bar">
+          <div id="listCountInfo" class="list-count-txt"></div>
+          <div class="per-page-wrap">
+            <label for="selPerPage">Tampil:</label>
+            <select id="selPerPage" class="per-page-select" onchange="changePerPage(this.value)">
+              <option value="5">5 / hal</option>
+              <option value="10" selected>10 / hal</option>
+              <option value="20">20 / hal</option>
+              <option value="50">50 / hal</option>
+            </select>
+          </div>
         </div>
+        <div id="pagerTop" class="pager-bar top-pager hidden"></div>
+        <div id="recordList" class="card-list"></div>
+        <div id="pagerBottom" class="pager-bar bottom-pager hidden"></div>
       </div>
     </main>
   </section>
@@ -533,6 +666,7 @@
         <div>
           <h2 id="modalTitle">Verifikasi Lapangan</h2>
           <div id="modalSubtitle" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+          <div id="draftSaveIndicator" class="autosave-tag hidden"></div>
         </div>
         <button class="btn btn-sm btn-ghost" onclick="closeVerifModal()">Tutup</button>
       </div>
@@ -540,7 +674,7 @@
       <div class="modal-footer">
         <div style="display:flex; align-items:center; gap:8px;">
           <label style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Status:</label>
-          <select id="modalStatusRekon" class="select" style="width:auto; min-height:36px; padding:5px 10px; font-size:13px;">
+          <select id="modalStatusRekon" class="select" style="width:auto; min-height:36px; padding:5px 10px; font-size:13px;" onchange="persistCurrentDraft_()">
             <option value="Selesai">Selesai Diverifikasi</option>
             <option value="Belum">Belum (Simpan Draft)</option>
           </select>
@@ -617,7 +751,7 @@ function callApi(action, params) {
 // STATE GLOBAL
 // ============================================================================
 var STATE = {
-  token: sessionStorage.getItem('rekon_pes_token') || '',
+  token: localStorage.getItem('rekon_pes_token') || '',
   user: null,
   // Officer / SLS detail data
   slsList: [],
@@ -625,15 +759,126 @@ var STATE = {
   rluList: [],
   selectedSls: 'ALL',
   workTab: 'kk',
-  pageSize: 40,
+  currentPage: 1,
+  perPage: Number(localStorage.getItem('rekon_pes_perpage') || 10),
   // Admin data
   adminData: null,
   adminTab: 'petugas',
   adminInspectingSls: null,
   // Active modal draft
   modalType: null, // 'kk' | 'rlu'
-  draft: null
+  draft: null,
+  restoredDraftAt: '',
+  draftTouched: false
 };
+
+// ============================================================================
+// AUTO-SAVE DRAFT LOKAL DI CACHE BROWSER (localStorage)
+// ============================================================================
+function draftKey_(type, id) {
+  var uname = (STATE.user && STATE.user.username) ? STATE.user.username : 'user';
+  return 'rekon_draft_' + uname + '_' + type + '_' + id;
+}
+
+function getDraftId_(type, obj) {
+  return type === 'kk' ? obj.kkGroupId : obj.rowId;
+}
+
+function loadLocalDraft_(type, id) {
+  try {
+    var raw = localStorage.getItem(draftKey_(type, id));
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function hasLocalDraft_(type, id) {
+  try {
+    return !!localStorage.getItem(draftKey_(type, id));
+  } catch (e) {
+    return false;
+  }
+}
+
+function clearLocalDraft_(type, id) {
+  try {
+    localStorage.removeItem(draftKey_(type, id));
+  } catch (e) {}
+}
+
+function persistCurrentDraft_() {
+  if (!STATE.draft || !STATE.modalType) return;
+  try {
+    var id = getDraftId_(STATE.modalType, STATE.draft);
+    var savedAt = nowLocalStr_();
+    var statusEl = document.getElementById('modalStatusRekon');
+    var pack = {
+      savedAt: savedAt,
+      statusRekon: statusEl ? statusEl.value : 'Selesai',
+      data: STATE.draft
+    };
+    localStorage.setItem(draftKey_(STATE.modalType, id), JSON.stringify(pack));
+    STATE.draftTouched = true;
+    var ind = document.getElementById('draftSaveIndicator');
+    if (ind) {
+      ind.textContent = '✓ Draft otomatis tersimpan di HP (' + savedAt.slice(11, 19) + ')';
+      ind.classList.remove('hidden');
+    }
+  } catch (e) {
+    // Abaikan jika quota localStorage penuh / private mode
+  }
+}
+
+function updateLocalDraftsBanner_() {
+  var banner = document.getElementById('localDraftsBanner');
+  var msg = document.getElementById('localDraftsMsg');
+  if (!banner || !msg) return;
+  var kkDrafts = STATE.kkList.filter(function(k){ return hasLocalDraft_('kk', k.kkGroupId); }).length;
+  var rluDrafts = STATE.rluList.filter(function(r){ return hasLocalDraft_('rlu', r.rowId); }).length;
+  var tot = kkDrafts + rluDrafts;
+  if (tot > 0) {
+    var parts = [];
+    if (kkDrafts) parts.push(kkDrafts + ' Keluarga');
+    if (rluDrafts) parts.push(rluDrafts + ' Usaha');
+    msg.innerHTML = '<strong>' + tot + ' draft lokal (' + parts.join(' & ') + ')</strong> tersimpan di cache HP dan belum dikirim ke Google Sheets.';
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function showOnlyLocalDrafts() {
+  var kkDrafts = STATE.kkList.filter(function(k){ return hasLocalDraft_('kk', k.kkGroupId); }).length;
+  var rluDrafts = STATE.rluList.filter(function(r){ return hasLocalDraft_('rlu', r.rowId); }).length;
+  if (STATE.slsList.length > 1) STATE.selectedSls = 'ALL';
+  if (STATE.workTab === 'kk' && kkDrafts === 0 && rluDrafts > 0) STATE.workTab = 'rlu';
+  else if (STATE.workTab === 'rlu' && rluDrafts === 0 && kkDrafts > 0) STATE.workTab = 'kk';
+  document.getElementById('fltDone').value = 'HAS_DRAFT';
+  document.getElementById('fltStatus').value = 'ALL';
+  document.getElementById('fltSearch').value = '';
+  STATE.currentPage = 1;
+  renderOfficerWorkspace();
+}
+
+function discardLocalDraft() {
+  if (!STATE.draft || !STATE.modalType) return;
+  if (!confirm('Buang draft lokal di HP dan muat ulang data terakhir dari Google Sheets?')) return;
+  var type = STATE.modalType;
+  var id = getDraftId_(type, STATE.draft);
+  clearLocalDraft_(type, id);
+  STATE.restoredDraftAt = '';
+  STATE.draftTouched = true;
+  if (type === 'kk') openKKModal(id);
+  else openRLUModal(id);
+  showToast('Draft lokal dibuang, data dimuat dari Google Sheets.', 'success');
+}
+
+function onTextDraftInput_() {
+  syncDraftTextInputs_();
+  persistCurrentDraft_();
+}
 
 var RLK_FIELDS = ['RLK_B2_R7','RLK_B3_R7','RLK_B3_R8','RLK_B3_R9','RLK_B3_R10','RLK_B4_R7','RLK_B4_R8','RLK_B4_R9','RLK_B4_R10b'];
 var RLAK_FIELDS = ['RLAK_B2_R8','RLAK_B3_R8','RLAK_B3_R9','RLAK_B3_R10','RLAK_B4_R8','RLAK_B4_R9','RLAK_B4_R10b'];
@@ -657,7 +902,7 @@ window.addEventListener('DOMContentLoaded', function() {
           STATE.user = res.user;
           enterApp();
         } else {
-          sessionStorage.removeItem('rekon_pes_token');
+          localStorage.removeItem('rekon_pes_token');
           STATE.token = '';
           showLogin();
         }
@@ -697,7 +942,7 @@ function handleLogin(ev) {
       if (res && res.ok) {
         STATE.token = res.token;
         STATE.user = res.user;
-        sessionStorage.setItem('rekon_pes_token', res.token);
+        localStorage.setItem('rekon_pes_token', res.token);
         document.getElementById('inpPass').value = '';
         enterApp();
       } else {
@@ -715,7 +960,7 @@ function handleLogin(ev) {
 
 function handleLogout() {
   var tok = STATE.token;
-  sessionStorage.removeItem('rekon_pes_token');
+  localStorage.removeItem('rekon_pes_token');
   STATE.token = '';
   STATE.user = null;
   STATE.adminInspectingSls = null;
@@ -771,7 +1016,7 @@ function loadOfficerWorkspace() {
       STATE.kkList = res.kkList || [];
       STATE.rluList = res.rluList || [];
       STATE.selectedSls = STATE.slsList.length === 1 ? STATE.slsList[0].idsls : 'ALL';
-      STATE.pageSize = 40;
+      STATE.currentPage = 1;
       document.getElementById('officerPane').classList.remove('hidden');
       renderOfficerWorkspace();
     })
@@ -823,7 +1068,7 @@ function openAdminSls(idsls) {
       STATE.kkList = res.kkList || [];
       STATE.rluList = res.rluList || [];
       STATE.selectedSls = res.slsInfo.idsls;
-      STATE.pageSize = 40;
+      STATE.currentPage = 1;
       document.getElementById('adminBackBar').classList.remove('hidden');
       document.getElementById('adminInspectLabel').textContent =
         'Inspeksi SLS: ' + res.slsInfo.desa + ' ' + res.slsInfo.sls + ' • Mitra: ' + res.slsInfo.petugasRekon +
@@ -866,8 +1111,176 @@ function renderAdminDashboard() {
     kpiCard('Usaha (RLU)', ov.rluDone + ' / ' + ov.rluTotal, 'GPS ter-tag: ' + ov.rluGps + ' usaha', ov.rluTotal ? (ov.rluDone/ov.rluTotal*100) : 0) +
     kpiCard('Total GPS Tagging', gpsUnit, 'dari ' + totUnit + ' total unit', totUnit ? (gpsUnit/totUnit*100) : 0);
 
+  // Isi dropdown filter petugas untuk Export
+  var expSel = document.getElementById('expPetugas');
+  if (expSel) {
+    var curVal = expSel.value || 'ALL';
+    var opts = '<option value="ALL">Semua Petugas (38 SLS)</option>';
+    (d.petugasSummary || []).forEach(function(p) {
+      opts += '<option value="' + esc(p.nama_petugas) + '">' + esc(p.nama_petugas) + ' (' + (p.kkDone + p.rluDone) + '/' + (p.kkTotal + p.rluTotal) + ')</option>';
+    });
+    expSel.innerHTML = opts;
+    expSel.value = curVal;
+  }
+
   setAdminTab(STATE.adminTab);
   renderAdminTables();
+}
+
+// ============================================================================
+// EXPORT HASIL VERIFIKASI ADMIN (EXCEL .XLSX 4 SHEET & CSV UTF-8 BOM)
+// ============================================================================
+function runAdminExport(mode) {
+  if (!STATE.user || STATE.user.role !== 'admin') return;
+  var fltPet = document.getElementById('expPetugas').value || 'ALL';
+  var onlyDone = document.getElementById('expOnlyDone').value === 'DONE';
+  var statusEl = document.getElementById('exportStatusTxt');
+  var btns = ['btnExpXlsx', 'btnExpCsvRlk', 'btnExpCsvRlu'].map(function(id){ return document.getElementById(id); });
+
+  btns.forEach(function(b){ if (b) b.disabled = true; });
+  if (statusEl) {
+    statusEl.style.color = 'var(--navy)';
+    statusEl.textContent = 'Mengambil data terbaru dari Google Sheets...';
+  }
+
+  callApi('getAdminExportData', { filter: { petugas: fltPet, onlyDone: onlyDone } })
+    .then(function(res) {
+      btns.forEach(function(b){ if (b) b.disabled = false; });
+      if (!res || !res.ok) {
+        if (res && res.authError) { handleLogout(); return; }
+        if (statusEl) { statusEl.style.color = 'var(--rose)'; statusEl.textContent = ''; }
+        showToast((res && res.message) || 'Gagal mengambil data export', 'error');
+        return;
+      }
+
+      var rlkRows = res.rlkRows || [];
+      var rluRows = res.rluRows || [];
+      var stamp = nowLocalStr_().replace(/[-:]/g, '').replace(' ', '_').slice(0, 13);
+      var scopeTag = fltPet === 'ALL' ? 'Semua' : fltPet.replace(/[^a-zA-Z0-9]+/g, '_');
+      var doneTag = onlyDone ? 'Selesai' : 'Lengkap';
+
+      if (mode === 'csv_rlk') {
+        downloadCsv_(res.rlkHeaders, rlkRows, 'Hasil_RLK_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLK-RLAK terunduh (' + rlkRows.length + ' baris)'; }
+        showToast('CSV RLK-RLAK berhasil diunduh (' + rlkRows.length + ' baris).', 'success');
+        return;
+      }
+
+      if (mode === 'csv_rlu') {
+        downloadCsv_(res.rluHeaders, rluRows, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLU terunduh (' + rluRows.length + ' baris)'; }
+        showToast('CSV RLU berhasil diunduh (' + rluRows.length + ' baris).', 'success');
+        return;
+      }
+
+      // Mode XLSX (4 Sheet rapi siap data entri)
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat, mengunduh versi CSV sebagai cadangan...', 'error');
+        downloadCsv_(res.rlkHeaders, rlkRows, 'Hasil_RLK_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        downloadCsv_(res.rluHeaders, rluRows, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        return;
+      }
+
+      var wb = XLSX.utils.book_new();
+
+      // Sheet 1: Rekap Petugas
+      var petAoa = [['Petugas Rekon', 'Username', 'Kelompok', 'Wilayah', 'Jml SLS', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Total Selesai', 'Total Unit', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
+      (STATE.adminData.petugasSummary || []).forEach(function(p) {
+        var tot = p.kkTotal + p.rluTotal;
+        var dn = p.kkDone + p.rluDone;
+        var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
+        petAoa.push([p.nama_petugas, p.username, p.kelompok, p.wilayah_kecamatan, p.jmlSls, p.kkDone, p.kkTotal, p.rluDone, p.rluTotal, dn, tot, pct, p.kkGps + p.rluGps, p.lastUpdate || '']);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petAoa), 'Rekap Petugas');
+
+      // Sheet 2: Rekap SLS
+      var slsAoa = [['IDSLS', 'Kecamatan', 'Kelurahan', 'SLS', 'SubSLS', 'Petugas Rekon', 'PPL PES', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
+      (STATE.adminData.slsSummary || []).forEach(function(s) {
+        var tot = s.kkTotal + s.rluTotal;
+        var dn = s.kkDone + s.rluDone;
+        var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
+        slsAoa.push([String(s.IDSLS), s.Kecamatan, s.Desa, s.SLS, String(s.SubSLS), s.Petugas_Rekon, s.PPL_PES, s.kkDone, s.kkTotal, s.rluDone, s.rluTotal, pct, s.kkGps + s.rluGps, s.lastUpdate || '']);
+      });
+      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(slsAoa, [0, 4]), 'Rekap SLS');
+
+      // Sheet 3: Hasil RLK-RLAK (tambah kolom Link Google Maps Tagging)
+      var rlkH = res.rlkHeaders.concat(['Link_Maps_Tagging']);
+      var iLat1 = res.rlkHeaders.indexOf('Tag_Latitude');
+      var iLng1 = res.rlkHeaders.indexOf('Tag_Longitude');
+      var rlkOut = [rlkH].concat(rlkRows.map(function(row) {
+        var lat = iLat1 !== -1 ? row[iLat1] : '';
+        var lng = iLng1 !== -1 ? row[iLng1] : '';
+        return row.concat([(lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '']);
+      }));
+      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(rlkOut, null), 'Hasil RLK-RLAK');
+
+      // Sheet 4: Hasil RLU (tambah kolom Link Google Maps Tagging)
+      var rluH = res.rluHeaders.concat(['Link_Maps_Tagging']);
+      var iLat2 = res.rluHeaders.indexOf('Tag_Latitude');
+      var iLng2 = res.rluHeaders.indexOf('Tag_Longitude');
+      var rluOut = [rluH].concat(rluRows.map(function(row) {
+        var lat = iLat2 !== -1 ? row[iLat2] : '';
+        var lng = iLng2 !== -1 ? row[iLng2] : '';
+        return row.concat([(lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '']);
+      }));
+      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(rluOut, null), 'Hasil RLU');
+
+      var fname = 'Hasil_Rekon_PES_1971_' + scopeTag + '_' + doneTag + '_' + stamp + '.xlsx';
+      XLSX.writeFile(wb, fname);
+
+      if (statusEl) {
+        statusEl.style.color = 'var(--emerald)';
+        statusEl.textContent = '✓ Excel terunduh (RLK-RLAK: ' + rlkRows.length + ' brs, RLU: ' + rluRows.length + ' brs)';
+      }
+      showToast('Excel berhasil diunduh: ' + fname, 'success');
+    })
+    .catch(function(err) {
+      btns.forEach(function(b){ if (b) b.disabled = false; });
+      if (statusEl) { statusEl.style.color = 'var(--rose)'; statusEl.textContent = ''; }
+      showToast('Error export: ' + err.message, 'error');
+    });
+}
+
+function aoaToTextSheet_(aoa, textColIndices) {
+  var ws = XLSX.utils.aoa_to_sheet(aoa);
+  if (!aoa || !aoa.length) return ws;
+  var range = XLSX.utils.decode_range(ws['!ref']);
+  for (var R = 1; R <= range.e.r; R++) {
+    for (var C = 0; C <= range.e.c; C++) {
+      if (textColIndices !== null && textColIndices.indexOf(C) === -1) continue;
+      var addr = XLSX.utils.encode_cell({ r: R, c: C });
+      if (ws[addr] && ws[addr].v !== undefined && ws[addr].v !== '') {
+        ws[addr].t = 's';
+        ws[addr].v = String(ws[addr].v);
+        ws[addr].z = '@';
+      }
+    }
+  }
+  return ws;
+}
+
+function downloadCsv_(headers, rows, filename) {
+  var escCsv = function(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    if (s.indexOf('"') !== -1) s = s.replace(/"/g, '""');
+    if (s.indexOf(',') !== -1 || s.indexOf('\n') !== -1 || s.indexOf('"') !== -1) {
+      return '"' + s + '"';
+    }
+    return s;
+  };
+  var lines = [headers.map(escCsv).join(',')];
+  rows.forEach(function(r) {
+    lines.push(r.map(escCsv).join(','));
+  });
+  var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
 function renderAdminTables() {
@@ -991,29 +1404,85 @@ function renderOfficerWorkspace() {
   document.getElementById('tabBtnKK').classList.toggle('active', STATE.workTab === 'kk');
   document.getElementById('tabBtnRLU').classList.toggle('active', STATE.workTab === 'rlu');
 
+  updateLocalDraftsBanner_();
   renderRecordList();
 }
 
 function selectSls(idsls) {
   STATE.selectedSls = idsls;
-  STATE.pageSize = 40;
+  STATE.currentPage = 1;
   renderOfficerWorkspace();
 }
 
 function setWorkTab(tab) {
   STATE.workTab = tab;
-  STATE.pageSize = 40;
+  STATE.currentPage = 1;
   renderOfficerWorkspace();
 }
 
 function resetPageAndRender() {
-  STATE.pageSize = 40;
+  STATE.currentPage = 1;
   renderRecordList();
 }
 
-function loadMoreRecords() {
-  STATE.pageSize += 40;
+function changePerPage(val) {
+  var n = Number(val) || 10;
+  STATE.perPage = n;
+  STATE.currentPage = 1;
+  try { localStorage.setItem('rekon_pes_perpage', String(n)); } catch (e) {}
   renderRecordList();
+}
+
+function goToPage(pageNum, shouldScroll) {
+  STATE.currentPage = Math.max(1, Number(pageNum) || 1);
+  renderRecordList();
+  if (shouldScroll) {
+    var anchor = document.getElementById('listAnchor');
+    if (anchor && anchor.scrollIntoView) {
+      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+}
+
+function buildPagerHtml_(curPage, totalPages) {
+  var prevBtn = '<button type="button" class="pager-btn" ' + (curPage <= 1 ? 'disabled' : 'onclick="goToPage(' + (curPage - 1) + ', true)"') + '>‹ Prev</button>';
+  var nextBtn = '<button type="button" class="pager-btn" ' + (curPage >= totalPages ? 'disabled' : 'onclick="goToPage(' + (curPage + 1) + ', true)"') + '>Next ›</button>';
+
+  // Desktop numbered page buttons (smart ellipsis)
+  var nums = [];
+  if (totalPages <= 7) {
+    for (var p = 1; p <= totalPages; p++) nums.push(p);
+  } else {
+    nums.push(1);
+    if (curPage > 3) nums.push('...');
+    var startP = Math.max(2, curPage - 1);
+    var endP = Math.min(totalPages - 1, curPage + 1);
+    for (var q = startP; q <= endP; q++) nums.push(q);
+    if (curPage < totalPages - 2) nums.push('...');
+    nums.push(totalPages);
+  }
+
+  var pagesHtml = '<div class="pager-pages">';
+  nums.forEach(function(item) {
+    if (item === '...') {
+      pagesHtml += '<span class="pager-ellipsis">…</span>';
+    } else {
+      pagesHtml += '<button type="button" class="pager-btn ' + (item === curPage ? 'active' : '') + '" onclick="goToPage(' + item + ', true)">' + item + '</button>';
+    }
+  });
+  pagesHtml += '</div>';
+
+  // Mobile compact jump selector ("Hal [2 v] / 5")
+  var opts = '';
+  for (var j = 1; j <= totalPages; j++) {
+    opts += '<option value="' + j + '"' + (j === curPage ? ' selected' : '') + '>Hal ' + j + '</option>';
+  }
+  var jumpHtml = '<div class="pager-jump">' +
+    '<select class="per-page-select" aria-label="Pilih halaman" onchange="goToPage(this.value, true)">' + opts + '</select>' +
+    '<span>/ ' + totalPages + '</span>' +
+  '</div>';
+
+  return prevBtn + pagesHtml + jumpHtml + nextBtn;
 }
 
 function getScopedKK_() {
@@ -1027,6 +1496,11 @@ function getScopedRLU_() {
 }
 
 function renderRecordList() {
+  var selPer = document.getElementById('selPerPage');
+  if (selPer && Number(selPer.value) !== STATE.perPage) {
+    selPer.value = String(STATE.perPage);
+  }
+
   var q = (document.getElementById('fltSearch').value || '').toLowerCase().trim();
   var fltDone = document.getElementById('fltDone').value;
   var fltStatus = document.getElementById('fltStatus').value;
@@ -1037,6 +1511,7 @@ function renderRecordList() {
       if (fltDone === 'Belum' && k.statusRekon === 'Selesai') return false;
       if (fltDone === 'Selesai' && k.statusRekon !== 'Selesai') return false;
       if (fltDone === 'NO_GPS' && !!k.tagLat) return false;
+      if (fltDone === 'HAS_DRAFT' && !hasLocalDraft_('kk', k.kkGroupId)) return false;
       if (fltStatus !== 'ALL') {
         var hasSt = k.statusRlk === fltStatus || k.members.some(function(m){ return m.statusRlak === fltStatus; });
         if (!hasSt) return false;
@@ -1053,6 +1528,7 @@ function renderRecordList() {
       if (fltDone === 'Belum' && r.statusRekon === 'Selesai') return false;
       if (fltDone === 'Selesai' && r.statusRekon !== 'Selesai') return false;
       if (fltDone === 'NO_GPS' && !!r.tagLat) return false;
+      if (fltDone === 'HAS_DRAFT' && !hasLocalDraft_('rlu', r.rowId)) return false;
       if (fltStatus !== 'ALL' && r.statusRlu !== fltStatus) return false;
       if (q) {
         var hay = (r.namaUsahaSe + ' ' + r.namaUsahaPes + ' ' + r.alamatSe + ' ' + r.alamatPes + ' ' + r.kepalaKeluarga + ' ' + r.namaPemilik + ' ' + r.nikSe + ' ' + r.nikPes + ' ' + r.desa).toLowerCase();
@@ -1062,15 +1538,27 @@ function renderRecordList() {
     });
   }
 
-  var shown = items.slice(0, STATE.pageSize);
-  document.getElementById('listCountInfo').textContent =
-    'Menampilkan ' + shown.length + ' dari ' + items.length + (STATE.workTab === 'kk' ? ' Keluarga (KK)' : ' Usaha (RLU)');
+  var totalItems = items.length;
+  var totalPages = Math.max(1, Math.ceil(totalItems / STATE.perPage));
+  if (STATE.currentPage > totalPages) STATE.currentPage = totalPages;
+  if (STATE.currentPage < 1) STATE.currentPage = 1;
 
+  var startIdx = (STATE.currentPage - 1) * STATE.perPage;
+  var endIdx = Math.min(startIdx + STATE.perPage, totalItems);
+  var shown = items.slice(startIdx, endIdx);
+  var unitLabel = STATE.workTab === 'kk' ? 'Keluarga (KK)' : 'Usaha (RLU)';
+
+  document.getElementById('listCountInfo').textContent = totalItems
+    ? ('Data ' + (startIdx + 1) + '–' + endIdx + ' dari ' + totalItems + ' ' + unitLabel + ' (Hal ' + STATE.currentPage + '/' + totalPages + ')')
+    : ('0 ' + unitLabel + ' ditemukan');
+
+  var showWilayah = (STATE.selectedSls === 'ALL');
   var html = '';
   if (!shown.length) {
     html = '<div class="loading-box" style="background:#fff;border:1px solid var(--border);border-radius:12px;">Tidak ada data yang cocok dengan filter saat ini.</div>';
   } else if (STATE.workTab === 'kk') {
-    shown.forEach(function(k) {
+    shown.forEach(function(k, idx) {
+      var noUrut = startIdx + idx + 1;
       var title = k.namaKkPes || k.namaKkSe || '(Tanpa Nama KK)';
       var alt = (k.namaKkSe && k.namaKkPes && k.namaKkSe !== k.namaKkPes) ? ('SE: ' + k.namaKkSe + ' | PES: ' + k.namaKkPes) : '';
       var addr = k.alamatPes || k.alamatSe || '-';
@@ -1079,7 +1567,7 @@ function renderRecordList() {
 
       html += '<div class="rec-card ' + (k.statusRekon === 'Selesai' ? 'done' : '') + '">' +
         '<div class="rec-top"><div>' +
-          '<h3 class="rec-name">' + esc(title) + '</h3>' +
+          '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
           (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
         '</div>' +
           '<span class="badge ' + (k.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
@@ -1087,25 +1575,25 @@ function renderRecordList() {
         '</div>' +
         '<div class="rec-badges">' +
           statusBadge('RLK: ' + k.statusRlk, k.statusRlk) +
-          '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon RLAK)</span>' +
+          '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon)</span>' +
           (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+          (hasLocalDraft_('kk', k.kkGroupId) ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
         '</div>' +
         '<div class="rec-meta">' +
           '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
-          '<div><strong>Wilayah:</strong> ' + esc(k.desa) + ' • ' + esc(k.sls) + ' (Sub ' + esc(k.subSls) + ') • PPL PES: ' + esc(k.pplPes) + '</div>' +
+          (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(k.desa) + ' • ' + esc(k.sls) + ' (Sub ' + esc(k.subSls) + ')</div>' : '') +
         '</div>' +
         '<div class="rec-actions">' +
-          '<div class="rec-actions-left">' +
-            (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">Tanpa Koord. FASIH</span>') +
-          '</div>' +
-          '<button class="btn btn-sm ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
+          (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
+          '<button class="btn btn-sm btn-verif ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
             (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
           '</button>' +
         '</div>' +
       '</div>';
     });
   } else {
-    shown.forEach(function(r) {
+    shown.forEach(function(r, idx) {
+      var noUrut = startIdx + idx + 1;
       var title = r.namaUsahaPes || r.namaUsahaSe || '(Tanpa Nama Usaha)';
       var alt = (r.namaUsahaSe && r.namaUsahaPes && r.namaUsahaSe !== r.namaUsahaPes) ? ('SE: ' + r.namaUsahaSe + ' | PES: ' + r.namaUsahaPes) : '';
       var addr = r.alamatPes || r.alamatSe || '-';
@@ -1114,7 +1602,7 @@ function renderRecordList() {
 
       html += '<div class="rec-card ' + (r.statusRekon === 'Selesai' ? 'done' : '') + '">' +
         '<div class="rec-top"><div>' +
-          '<h3 class="rec-name">' + esc(title) + '</h3>' +
+          '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
           (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
         '</div>' +
           '<span class="badge ' + (r.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
@@ -1123,17 +1611,16 @@ function renderRecordList() {
         '<div class="rec-badges">' +
           statusBadge('RLU: ' + r.statusRlu, r.statusRlu) +
           (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+          (hasLocalDraft_('rlu', r.rowId) ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
         '</div>' +
         '<div class="rec-meta">' +
           (ownerInfo ? '<div><strong>' + esc(ownerInfo) + '</strong></div>' : '') +
           '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
-          '<div><strong>Wilayah:</strong> ' + esc(r.desa) + ' • ' + esc(r.sls) + ' (Sub ' + esc(r.subSls) + ') • PPL PES: ' + esc(r.pplPes) + '</div>' +
+          (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(r.desa) + ' • ' + esc(r.sls) + ' (Sub ' + esc(r.subSls) + ')</div>' : '') +
         '</div>' +
         '<div class="rec-actions">' +
-          '<div class="rec-actions-left">' +
-            (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">Tanpa Koord. FASIH</span>') +
-          '</div>' +
-          '<button class="btn btn-sm ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
+          (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
+          '<button class="btn btn-sm btn-verif ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
             (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
           '</button>' +
         '</div>' +
@@ -1142,7 +1629,19 @@ function renderRecordList() {
   }
 
   document.getElementById('recordList').innerHTML = html;
-  document.getElementById('loadMoreWrap').classList.toggle('hidden', shown.length >= items.length);
+
+  var pagerTop = document.getElementById('pagerTop');
+  var pagerBot = document.getElementById('pagerBottom');
+  if (totalPages > 1) {
+    var pHtml = buildPagerHtml_(STATE.currentPage, totalPages);
+    pagerTop.innerHTML = pHtml;
+    pagerBot.innerHTML = pHtml;
+    pagerTop.classList.remove('hidden');
+    pagerBot.classList.remove('hidden');
+  } else {
+    pagerTop.classList.add('hidden');
+    pagerBot.classList.add('hidden');
+  }
 }
 
 // ============================================================================
@@ -1152,11 +1651,27 @@ function openKKModal(kkGroupId) {
   var item = STATE.kkList.filter(function(k){ return k.kkGroupId === kkGroupId; })[0];
   if (!item) return;
   STATE.modalType = 'kk';
-  STATE.draft = JSON.parse(JSON.stringify(item));
+  STATE.draftTouched = false;
+  var cached = loadLocalDraft_('kk', kkGroupId);
+  if (cached && cached.data) {
+    STATE.draft = cached.data;
+    STATE.restoredDraftAt = cached.savedAt || '';
+    document.getElementById('modalStatusRekon').value = cached.statusRekon || 'Selesai';
+  } else {
+    STATE.draft = JSON.parse(JSON.stringify(item));
+    STATE.restoredDraftAt = '';
+    document.getElementById('modalStatusRekon').value = 'Selesai';
+  }
   if (!STATE.draft.b5Tgl) STATE.draft.b5Tgl = todayIso_();
   document.getElementById('modalTitle').textContent = 'Verifikasi Keluarga — ' + (item.namaKkPes || item.namaKkSe);
   document.getElementById('modalSubtitle').textContent = item.desa + ' • ' + item.sls + ' (Sub ' + item.subSls + ') • PPL PES: ' + item.pplPes;
-  document.getElementById('modalStatusRekon').value = item.statusRekon === 'Selesai' ? 'Selesai' : 'Selesai';
+  var ind = document.getElementById('draftSaveIndicator');
+  if (STATE.restoredDraftAt) {
+    ind.textContent = '✓ Draft lokal dipulihkan (' + STATE.restoredDraftAt.slice(11, 19) + ')';
+    ind.classList.remove('hidden');
+  } else {
+    ind.classList.add('hidden');
+  }
   renderKKModalBody();
   document.getElementById('verifModal').classList.remove('hidden');
 }
@@ -1165,25 +1680,71 @@ function openRLUModal(rowId) {
   var item = STATE.rluList.filter(function(r){ return r.rowId === rowId; })[0];
   if (!item) return;
   STATE.modalType = 'rlu';
-  STATE.draft = JSON.parse(JSON.stringify(item));
+  STATE.draftTouched = false;
+  var cached = loadLocalDraft_('rlu', rowId);
+  if (cached && cached.data) {
+    STATE.draft = cached.data;
+    STATE.restoredDraftAt = cached.savedAt || '';
+    document.getElementById('modalStatusRekon').value = cached.statusRekon || 'Selesai';
+  } else {
+    STATE.draft = JSON.parse(JSON.stringify(item));
+    STATE.restoredDraftAt = '';
+    document.getElementById('modalStatusRekon').value = 'Selesai';
+  }
   if (!STATE.draft.b5Tgl) STATE.draft.b5Tgl = todayIso_();
   document.getElementById('modalTitle').textContent = 'Verifikasi Usaha — ' + (item.namaUsahaPes || item.namaUsahaSe);
   document.getElementById('modalSubtitle').textContent = item.desa + ' • ' + item.sls + ' (Sub ' + item.subSls + ') • PPL PES: ' + item.pplPes;
-  document.getElementById('modalStatusRekon').value = item.statusRekon === 'Selesai' ? 'Selesai' : 'Selesai';
+  var ind = document.getElementById('draftSaveIndicator');
+  if (STATE.restoredDraftAt) {
+    ind.textContent = '✓ Draft lokal dipulihkan (' + STATE.restoredDraftAt.slice(11, 19) + ')';
+    ind.classList.remove('hidden');
+  } else {
+    ind.classList.add('hidden');
+  }
   renderRLUModalBody();
   document.getElementById('verifModal').classList.remove('hidden');
 }
 
 function closeVerifModal() {
+  var needRefresh = STATE.draftTouched;
   document.getElementById('verifModal').classList.add('hidden');
   STATE.modalType = null;
   STATE.draft = null;
+  STATE.restoredDraftAt = '';
+  STATE.draftTouched = false;
+  if (needRefresh) {
+    updateLocalDraftsBanner_();
+    renderRecordList();
+  }
+}
+
+// ---------- RENDER BANNER DRAFT LOKAL + REVERT BANNER ----------
+function renderRevertBanner_(d) {
+  var out = '';
+  if (STATE.restoredDraftAt) {
+    out += '<div class="draft-restore-banner">' +
+      '<div><strong>Draft lokal dipulihkan</strong> (tersimpan di HP pukul <span class="mono">' + esc(STATE.restoredDraftAt) + '</span>). Tekan <strong>Simpan Verifikasi</strong> untuk mengirim ke Google Sheets.</div>' +
+      '<button type="button" class="btn btn-sm btn-outline" onclick="discardLocalDraft()">Buang Draft</button>' +
+    '</div>';
+  }
+  if (d.statusRekon === 'Selesai') {
+    var meta = [d.updatedBy ? 'oleh ' + esc(d.updatedBy) : '', d.updatedAt ? esc(d.updatedAt) : ''].filter(Boolean).join(' • ');
+    out += '<div class="revert-banner">' +
+      '<div style="font-weight:800; color:var(--emerald);">✓ Data ini berstatus Selesai Diverifikasi' + (meta ? ' <span style="font-weight:600;color:var(--text-muted)">(' + meta + ')</span>' : '') + '</div>' +
+      '<div style="color:var(--text-muted); margin-top:2px;">Salah simpan? Kembalikan ke <strong>Belum Verifikasi</strong>:</div>' +
+      '<div class="revert-banner-actions">' +
+        '<button type="button" class="btn btn-sm btn-warn-outline" onclick="revertToBelum(false)">Ubah ke Belum (Isian Tetap)</button>' +
+        '<button type="button" class="btn btn-sm btn-danger-outline" onclick="revertToBelum(true)">Reset Total &amp; Kosongkan Isian</button>' +
+      '</div>' +
+    '</div>';
+  }
+  return out;
 }
 
 // ---------- RENDER KK MODAL (RLK + RLAK) ----------
 function renderKKModalBody() {
   var d = STATE.draft;
-  var html = '';
+  var html = renderRevertBanner_(d);
 
   // 1. Perbandingan P vs E
   html += '<div class="compare-grid">' +
@@ -1325,7 +1886,7 @@ function renderKKModalBody() {
 function renderRLUModalBody() {
   var d = STATE.draft;
   var a = d.rlu;
-  var html = '';
+  var html = renderRevertBanner_(d);
 
   html += '<div class="compare-grid">' +
     '<div class="compare-box"><div class="compare-tag tag-pes">Data PES SE2026 (P)</div>' +
@@ -1410,6 +1971,7 @@ function setRlkVal(field, val) {
   if (field === 'RLK_B4_R8' && val === '1. Ya') { a.RLK_B4_R9 = ''; a.RLK_B4_R10b = ''; }
   if (field === 'RLK_B4_R9' && val === '2. Tidak') a.RLK_B4_R10b = '';
   syncDraftTextInputs_();
+  persistCurrentDraft_();
   renderKKModalBody();
 }
 
@@ -1424,6 +1986,7 @@ function setRlakVal(memberIdx, field, val) {
   if (field === 'RLAK_B4_R8' && val === '1. Ya') { ma.RLAK_B4_R9 = ''; ma.RLAK_B4_R10b = ''; }
   if (field === 'RLAK_B4_R9' && val === '2. Tidak') ma.RLAK_B4_R10b = '';
   syncDraftTextInputs_();
+  persistCurrentDraft_();
   renderKKModalBody();
 }
 
@@ -1438,6 +2001,7 @@ function setRluVal(field, val) {
   if (field === 'RLU_B4_R11' && val === '1. Ya') { a.RLU_B4_R12 = ''; a.RLU_B4_R13b = ''; }
   if (field === 'RLU_B4_R12' && val === '2. Tidak') a.RLU_B4_R13b = '';
   syncDraftTextInputs_();
+  persistCurrentDraft_();
   renderRLUModalBody();
 }
 
@@ -1552,9 +2116,10 @@ function captureGpsNow() {
       STATE.draft.tagLng = String(lng);
       STATE.draft.tagAcc = String(acc);
       STATE.draft.tagWaktu = nowLocalStr_();
+      persistCurrentDraft_();
       if (STATE.modalType === 'kk') renderKKModalBody();
       else renderRLUModalBody();
-      showToast('GPS terekam: ' + lat + ', ' + lng + ' (±' + acc + 'm)', 'success');
+      showToast('GPS terekam & tersimpan di draft HP: ' + lat + ', ' + lng + ' (±' + acc + 'm)', 'success');
     },
     function(err) {
       btn.disabled = false;
@@ -1584,25 +2149,26 @@ function applyManualCoords() {
   STATE.draft.tagLng = Number(lng).toFixed(7);
   STATE.draft.tagAcc = 'Manual';
   STATE.draft.tagWaktu = nowLocalStr_();
+  persistCurrentDraft_();
   if (STATE.modalType === 'kk') renderKKModalBody();
   else renderRLUModalBody();
-  showToast('Koordinat manual diterapkan.', 'success');
+  showToast('Koordinat manual diterapkan & tersimpan di draft HP.', 'success');
 }
 
 function renderBlok56Section(d) {
   return '<div class="q-section">' +
     '<div class="q-sec-head"><h3 class="q-sec-title">Blok V (Responden) &amp; Blok VI (Catatan)</h3></div>' +
     '<div class="two-col" style="margin-bottom:10px;">' +
-      '<div><label class="field-label" for="inpB5Nama">Nama Responden</label><input id="inpB5Nama" class="input" value="' + esc(d.b5Nama || '') + '" placeholder="Nama pemberi jawaban" /></div>' +
-      '<div><label class="field-label" for="inpB5Hp">No HP / Telepon Responden</label><input id="inpB5Hp" class="input mono" type="tel" value="' + esc(d.b5Hp || '') + '" placeholder="08..." /></div>' +
+      '<div><label class="field-label" for="inpB5Nama">Nama Responden</label><input id="inpB5Nama" class="input" oninput="onTextDraftInput_()" value="' + esc(d.b5Nama || '') + '" placeholder="Nama pemberi jawaban" /></div>' +
+      '<div><label class="field-label" for="inpB5Hp">No HP / Telepon Responden</label><input id="inpB5Hp" class="input mono" type="tel" oninput="onTextDraftInput_()" value="' + esc(d.b5Hp || '') + '" placeholder="08..." /></div>' +
     '</div>' +
     '<div class="form-group">' +
       '<label class="field-label" for="inpB5Tgl">Tanggal Pelaksanaan</label>' +
-      '<input id="inpB5Tgl" class="input" type="date" value="' + esc(d.b5Tgl || todayIso_()) + '" style="max-width:220px;" />' +
+      '<input id="inpB5Tgl" class="input" type="date" onchange="onTextDraftInput_()" value="' + esc(d.b5Tgl || todayIso_()) + '" style="max-width:220px;" />' +
     '</div>' +
     '<div class="form-group" style="margin-bottom:0;">' +
       '<label class="field-label" for="inpB6Cat">Catatan Verifikasi Lapangan (Blok VI)</label>' +
-      '<textarea id="inpB6Cat" class="textarea" placeholder="Tulis keterangan tambahan (pindah/tutup, perubahan nama usaha/KK, dsb.)">' + esc(d.b6Catatan || '') + '</textarea>' +
+      '<textarea id="inpB6Cat" class="textarea" oninput="onTextDraftInput_()" placeholder="Tulis keterangan tambahan (pindah/tutup, perubahan nama usaha/KK, dsb.)">' + esc(d.b6Catatan || '') + '</textarea>' +
     '</div>' +
   '</div>';
 }
@@ -1620,11 +2186,43 @@ function renderBinaryQ(code, text, currentVal, onClickTemplate, opt1, opt2) {
 }
 
 // ============================================================================
-// SIMPAN KE GOOGLE SHEETS
+// KEMBALIKAN KE BELUM VERIFIKASI & SIMPAN KE GOOGLE SHEETS
 // ============================================================================
-function saveCurrentModal() {
+function revertToBelum(clearAll) {
   if (!STATE.draft) return;
-  syncDraftTextInputs_();
+  var msg = clearAll
+    ? 'Reset total data ini? Semua jawaban kuesioner, responden, catatan, dan GPS tagging akan dikosongkan dan status kembali menjadi "Belum".'
+    : 'Ubah status data ini kembali menjadi "Belum Verifikasi"? (Isian kuesioner & GPS tetap tersimpan sebagai draft.)';
+  if (!confirm(msg)) return;
+
+  if (clearAll) {
+    if (STATE.modalType === 'kk') {
+      RLK_FIELDS.forEach(function(f){ STATE.draft.rlk[f] = ''; });
+      (STATE.draft.members || []).forEach(function(m) {
+        RLAK_FIELDS.forEach(function(f){ m.rlak[f] = ''; });
+      });
+    } else {
+      RLU_FIELDS.forEach(function(f){ STATE.draft.rlu[f] = ''; });
+    }
+    STATE.draft.b5Nama = '';
+    STATE.draft.b5Hp = '';
+    STATE.draft.b5Tgl = '';
+    STATE.draft.b6Catatan = '';
+    STATE.draft.tagLat = '';
+    STATE.draft.tagLng = '';
+    STATE.draft.tagAcc = '';
+    STATE.draft.tagWaktu = '';
+  } else {
+    syncDraftTextInputs_();
+  }
+
+  document.getElementById('modalStatusRekon').value = 'Belum';
+  saveCurrentModal(true);
+}
+
+function saveCurrentModal(skipSyncInputs) {
+  if (!STATE.draft) return;
+  if (!skipSyncInputs) syncDraftTextInputs_();
   var statusRekon = document.getElementById('modalStatusRekon').value;
   var btn = document.getElementById('btnSaveVerif');
   btn.disabled = true;
@@ -1654,6 +2252,8 @@ function saveCurrentModal() {
           showToast((res && res.message) || 'Gagal menyimpan', 'error');
           return;
         }
+        clearLocalDraft_('kk', STATE.draft.kkGroupId);
+        STATE.draftTouched = false;
         STATE.draft.statusRekon = statusRekon;
         STATE.draft.updatedAt = res.updatedAt;
         STATE.draft.updatedBy = res.updatedBy;
@@ -1665,7 +2265,7 @@ function saveCurrentModal() {
         }
         closeVerifModal();
         renderOfficerWorkspace();
-        showToast('Data Keluarga & GPS berhasil disimpan!', 'success');
+        showToast(statusRekon === 'Belum' ? 'Status Keluarga dikembalikan ke Belum Verifikasi.' : 'Data Keluarga & GPS berhasil disimpan!', 'success');
       })
       .catch(function(err) {
         btn.disabled = false;
@@ -1695,6 +2295,8 @@ function saveCurrentModal() {
           showToast((res && res.message) || 'Gagal menyimpan', 'error');
           return;
         }
+        clearLocalDraft_('rlu', STATE.draft.rowId);
+        STATE.draftTouched = false;
         STATE.draft.statusRekon = statusRekon;
         STATE.draft.updatedAt = res.updatedAt;
         STATE.draft.updatedBy = res.updatedBy;
@@ -1706,7 +2308,7 @@ function saveCurrentModal() {
         }
         closeVerifModal();
         renderOfficerWorkspace();
-        showToast('Data Usaha & GPS berhasil disimpan!', 'success');
+        showToast(statusRekon === 'Belum' ? 'Status Usaha dikembalikan ke Belum Verifikasi.' : 'Data Usaha & GPS berhasil disimpan!', 'success');
       })
       .catch(function(err) {
         btn.disabled = false;
