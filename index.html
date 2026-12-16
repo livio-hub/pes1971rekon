@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Rekon Lapangan PES SE2026 — BPS Kota Pangkalpinang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dde5ef;
+      --border-strong: #c5d1e0;
+      --text: #0f172a;
+      --text-muted: #52627a;
+      --navy: #0f3d6e;
+      --navy-hover: #0a2d52;
+      --navy-soft: #e8f1fb;
+      --emerald: #0d7a5f;
+      --emerald-soft: #e6f6f0;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --indigo: #3730a3;
+      --indigo-soft: #eef2ff;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 40px; padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-hover); }
+    .btn-success { background: var(--emerald); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #095e49; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--navy); color: var(--navy); }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(15, 61, 110, 0.07); color: var(--navy); }
+    .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 12.5px; }
+    .btn-block { width: 100%; }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%; font-family: var(--font); font-size: 14px; color: var(--text);
+      background: #fff; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 9px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
+    }
+    .textarea { min-height: 76px; resize: vertical; }
+    .field-label {
+      display: block; font-size: 12.5px; font-weight: 700;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .badge-navy { background: var(--navy-soft); color: var(--navy); }
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-slate { background: #e8eef5; color: #475569; }
+
+    /* Login View */
+    .login-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, #0b2d52 0%, #134b85 52%, #1d6396 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border-radius: 16px;
+      padding: 28px 24px; box-shadow: 0 20px 50px rgba(8, 22, 44, 0.35);
+    }
+    .brand-mark {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: -0.02em; flex-shrink: 0;
+    }
+    .brand-title h1 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .brand-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+    .form-group { margin-bottom: 14px; }
+    .pwd-wrap { position: relative; }
+    .pwd-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px;
+    }
+    .alert-box {
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; margin-bottom: 14px;
+    }
+    .alert-error { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+    .alert-info { background: var(--navy-soft); color: var(--navy); border: 1px solid #bfdbfe; }
+    .alert-warn { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--navy); color: #fff;
+      padding: 11px 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .topbar-user { min-width: 0; }
+    .topbar-title {
+      font-size: 14.5px; font-weight: 800; margin: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-sub {
+      font-size: 12px; opacity: 0.85; margin: 1px 0 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-top {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      min-height: 34px; padding: 5px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.24); }
+
+    /* Main Container */
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px 14px 48px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.2; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+    .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .progress-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* SLS Selector Strip */
+    .sls-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+    .sls-chip {
+      flex: 0 0 auto; text-align: left;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 8px 12px; cursor: pointer;
+      transition: all 0.15s ease; min-width: 175px;
+    }
+    .sls-chip.active {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(15, 61, 110, 0.22);
+    }
+    .sls-chip-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .sls-chip-sub { font-size: 11.5px; opacity: 0.8; margin-top: 2px; }
+
+    .sls-info-banner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px;
+    }
+
+    /* Tabs & Filter Bar */
+    .toolbar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-row {
+      display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1; min-height: 38px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-soft);
+      font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--text-muted);
+      cursor: pointer; padding: 6px 10px; transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+    }
+    .filter-row { display: grid; grid-template-columns: 1fr 165px 175px; gap: 8px; }
+    @media (max-width: 680px) { .filter-row { grid-template-columns: 1fr; } }
+
+    /* Record Cards */
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .rec-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px 14px;
+      box-shadow: var(--shadow-sm); transition: border-color 0.15s ease;
+    }
+    .rec-card.done { background: #fbfefd; border-color: #b7e4d5; }
+    .rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .rec-name { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; line-height: 1.3; }
+    .rec-alt { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .rec-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .rec-meta {
+      font-size: 12.5px; color: var(--text-muted);
+      display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px;
+    }
+    .rec-actions {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border); padding-top: 9px;
+    }
+    .rec-actions-left { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Admin Table */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow-sm);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #f1f5f9; color: var(--text-muted); font-weight: 700;
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+      white-space: nowrap; font-size: 12px;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Modal / Sheet Drawer */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 720px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal-panel {
+      width: 100%; max-width: 760px; max-height: 94vh;
+      background: var(--surface);
+      border-radius: 16px 16px 0 0;
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+    }
+    @media (min-width: 720px) { .modal-panel { border-radius: 16px; max-height: 90vh; } }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      background: #fff;
+    }
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; }
+    .modal-body {
+      padding: 16px 18px; overflow-y: auto; flex: 1;
+      background: #f8fafc;
+    }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* Comparison Box */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-box {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 12.5px;
+    }
+    .compare-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .tag-se { color: var(--indigo); }
+    .tag-pes { color: var(--emerald); }
+
+    /* Questionnaire Sections */
+    .q-section {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .q-sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .q-sec-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin: 0; }
+    .q-item {
+      padding: 10px 0; border-bottom: 1px dashed #e2e8f0;
+    }
+    .q-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .q-text { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .q-code {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 600;
+      background: var(--navy-soft); color: var(--navy);
+      padding: 1px 6px; border-radius: 4px; margin-right: 6px;
+    }
+    .q-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
+    .opt-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt-btn {
+      min-height: 44px; padding: 8px 12px;
+      border-radius: 9px; border: 1.5px solid var(--border-strong);
+      background: #fff; color: var(--text);
+      font-family: var(--font); font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.14s ease; text-align: center;
+    }
+    .opt-btn:hover { border-color: var(--navy); background: var(--surface-soft); }
+    .opt-btn.selected-1 { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .opt-btn.selected-2 { background: #334155; color: #fff; border-color: #334155; }
+    .stop-pill {
+      margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+      background: var(--emerald-soft); color: var(--emerald);
+      font-size: 12px; font-weight: 700;
+    }
+    .branch-pill {
+      margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+      background: var(--amber-soft); color: #92400e;
+      font-size: 12px; font-weight: 700;
+    }
+
+    /* AK Accordion */
+    .ak-card {
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      margin-bottom: 8px; overflow: hidden; background: #fff;
+    }
+    .ak-head {
+      padding: 10px 12px; background: #f8fafc;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .ak-body { padding: 10px 12px; border-top: 1px solid var(--border); }
+
+    /* GPS Tagging Box */
+    .gps-box {
+      background: #f0f9f6; border: 1.5px solid #99d8c4;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .gps-coords-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    @media (max-width: 560px) { .gps-coords-grid { grid-template-columns: 1fr 1fr; } }
+    .gps-stat {
+      background: #fff; border: 1px solid #cceae0;
+      border-radius: 8px; padding: 7px 10px;
+    }
+    .gps-stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .gps-stat-val { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-all; }
+
+    /* Loading & Toast */
+    .loading-box {
+      text-align: center; padding: 48px 20px; color: var(--text-muted); font-weight: 600;
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid #cbd5e1; border-top-color: var(--navy);
+      border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 120; background: #0f172a; color: #fff;
+      padding: 11px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+      max-width: 92vw; text-align: center;
+    }
+    .toast.success { background: var(--emerald); }
+    .toast.error { background: var(--rose); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <section id="viewLogin" class="login-shell">
+    <div class="login-card">
+      <div class="brand-mark">
+        <div class="brand-icon">PES<br>26</div>
+        <div class="brand-title">
+          <h1>Rekon Lapangan PES SE2026</h1>
+          <p>BPS Kota Pangkalpinang (1971)</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="alert-box alert-error hidden"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="field-label" for="inpUser">Username Petugas</label>
+          <input id="inpUser" class="input" type="text" autocomplete="username" placeholder="Contoh: ennie / adi / admin" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="inpPass">Password</label>
+          <div class="pwd-wrap">
+            <input id="inpPass" class="input" type="password" autocomplete="current-password" placeholder="Masukkan password" required style="padding-right: 64px;" />
+            <button type="button" class="pwd-toggle" onclick="togglePwd()">Lihat</button>
+          </div>
+        </div>
+        <button id="btnLogin" type="submit" class="btn btn-primary btn-block" style="min-height: 44px; margin-top: 6px;">
+          Masuk ke Wilayah Kerja
+        </button>
+      </form>
+      <p style="font-size: 11.5px; color: var(--text-muted); margin: 16px 0 0; text-align: center;">
+        Akses terkunci otomatis sesuai wilayah kerja Mitra / SLS Tandem Organik.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== APP SHELL ===================== -->
+  <section id="viewApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-user">
+          <div id="topName" class="topbar-title">-</div>
+          <div id="topSub" class="topbar-sub">-</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-top" onclick="refreshCurrentView()">Segarkan</button>
+          <button class="btn-top" onclick="openPwdModal()">Password</button>
+          <button class="btn-top" onclick="handleLogout()">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="appLoading" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div style="margin-top: 10px;">Memuat data wilayah kerja dari Google Sheets...</div>
+      </div>
+
+      <!-- ===== ADMIN DASHBOARD VIEW ===== -->
+      <div id="adminPane" class="hidden">
+        <div id="adminKpi" class="kpi-grid"></div>
+
+        <div class="toolbar">
+          <div class="tab-row">
+            <button id="admTabPet" class="tab-btn active" onclick="setAdminTab('petugas')">Progres per Petugas</button>
+            <button id="admTabSls" class="tab-btn" onclick="setAdminTab('sls')">Progres per SLS (38)</button>
+          </div>
+          <input id="admSearch" class="input" type="search" placeholder="Cari nama petugas, kelurahan, kecamatan, atau IDSLS..." oninput="renderAdminTables()" />
+        </div>
+
+        <div id="admPetugasWrap" class="table-wrap"></div>
+        <div id="admSlsWrap" class="table-wrap hidden"></div>
+      </div>
+
+      <!-- ===== OFFICER WORKSPACE VIEW (juga dipakai Admin saat inspeksi 1 SLS) ===== -->
+      <div id="officerPane" class="hidden">
+        <div id="adminBackBar" class="alert-box alert-info hidden" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span id="adminInspectLabel">Mode Inspeksi Admin</span>
+          <button class="btn btn-sm btn-primary" onclick="backToAdminDashboard()">Kembali ke Dashboard Admin</button>
+        </div>
+
+        <div id="officerKpi" class="kpi-grid"></div>
+
+        <div id="slsStrip" class="sls-strip"></div>
+        <div id="slsInfoBanner" class="sls-info-banner hidden"></div>
+
+        <div class="toolbar">
+          <div class="tab-row">
+            <button id="tabBtnKK" class="tab-btn active" onclick="setWorkTab('kk')">Keluarga &amp; AK (RLK/RLAK)</button>
+            <button id="tabBtnRLU" class="tab-btn" onclick="setWorkTab('rlu')">Usaha (RLU)</button>
+          </div>
+          <div class="filter-row">
+            <input id="fltSearch" class="input" type="search" placeholder="Cari nama KK / AK / Usaha / Alamat / NIK..." oninput="resetPageAndRender()" />
+            <select id="fltDone" class="select" onchange="resetPageAndRender()">
+              <option value="ALL">Semua Progres</option>
+              <option value="Belum">Belum Selesai</option>
+              <option value="Selesai">Sudah Selesai</option>
+              <option value="NO_GPS">Belum GPS Tag</option>
+            </select>
+            <select id="fltStatus" class="select" onchange="resetPageAndRender()">
+              <option value="ALL">Semua Status PES/SE</option>
+              <option value="Mungkin Match">Mungkin Match</option>
+              <option value="Hanya ada di PES">Hanya ada di PES</option>
+              <option value="Hanya ada di SE">Hanya ada di SE</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listCountInfo" style="font-size:12.5px; color:var(--text-muted); font-weight:600; margin-bottom:8px;"></div>
+        <div id="recordList" class="card-list"></div>
+        <div id="loadMoreWrap" style="text-align:center; margin-top:14px;" class="hidden">
+          <button class="btn btn-outline" onclick="loadMoreRecords()">Muat 40 Data Berikutnya</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================== VERIFICATION MODAL ===================== -->
+  <div id="verifModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeVerifModal()">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Verifikasi Lapangan</h2>
+          <div id="modalSubtitle" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="closeVerifModal()">Tutup</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Status:</label>
+          <select id="modalStatusRekon" class="select" style="width:auto; min-height:36px; padding:5px 10px; font-size:13px;">
+            <option value="Selesai">Selesai Diverifikasi</option>
+            <option value="Belum">Belum (Simpan Draft)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeVerifModal()">Batal</button>
+          <button id="btnSaveVerif" class="btn btn-success" onclick="saveCurrentModal()">Simpan Verifikasi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CHANGE PASSWORD MODAL ===================== -->
+  <div id="pwdModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePwdModal()">
+    <div class="modal-panel" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2>Ganti Password</h2>
+        <button class="btn btn-sm btn-ghost" onclick="closePwdModal()">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div id="pwdErr" class="alert-box alert-error hidden"></div>
+        <div class="form-group">
+          <label class="field-label">Password Lama</label>
+          <input id="pwdOld" type="password" class="input" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Password Baru (min. 5 karakter)</label>
+          <input id="pwdNew" type="password" class="input" />
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closePwdModal()">Batal</button>
+        <button id="btnSavePwd" class="btn btn-primary" onclick="submitChangePassword()">Simpan Password</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast hidden"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASI GOOGLE APPS SCRIPT API (CUKUP GANTI 1 BARIS INI!)
+// Tempel URL Web App hasil Deploy Apps Script (berakhiran /exec) di bawah ini:
+// ============================================================================
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbytvAB6e86lohaxLnnJOxsY_JK6UCO0kqnVdVvcEEp-eWtDyzPiyiXWop-nluydd3ol/exec';
+
+function isApiConfigured_() {
+  return GAS_API_URL && GAS_API_URL.indexOf('https://script.google.com/macros/s/') === 0;
+}
+
+function callApi(action, params) {
+  if (!isApiConfigured_()) {
+    return Promise.reject(new Error('URL Google Apps Script belum dipasang di index.html (baris GAS_API_URL).'));
+  }
+  var bodyObj = Object.assign({ action: action, token: STATE.token || '' }, params || {});
+  return fetch(GAS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(bodyObj),
+    redirect: 'follow'
+  }).then(function(resp) {
+    if (!resp.ok) throw new Error('HTTP ' + resp.status + ' dari server Apps Script.');
+    return resp.text();
+  }).then(function(txt) {
+    try {
+      return JSON.parse(txt);
+    } catch (e) {
+      throw new Error('Respon server bukan JSON. Pastikan Apps Script di-deploy dengan akses "Siapa saja (Anyone)".');
+    }
+  });
+}
+
+// ============================================================================
+// STATE GLOBAL
+// ============================================================================
+var STATE = {
+  token: sessionStorage.getItem('rekon_pes_token') || '',
+  user: null,
+  // Officer / SLS detail data
+  slsList: [],
+  kkList: [],
+  rluList: [],
+  selectedSls: 'ALL',
+  workTab: 'kk',
+  pageSize: 40,
+  // Admin data
+  adminData: null,
+  adminTab: 'petugas',
+  adminInspectingSls: null,
+  // Active modal draft
+  modalType: null, // 'kk' | 'rlu'
+  draft: null
+};
+
+var RLK_FIELDS = ['RLK_B2_R7','RLK_B3_R7','RLK_B3_R8','RLK_B3_R9','RLK_B3_R10','RLK_B4_R7','RLK_B4_R8','RLK_B4_R9','RLK_B4_R10b'];
+var RLAK_FIELDS = ['RLAK_B2_R8','RLAK_B3_R8','RLAK_B3_R9','RLAK_B3_R10','RLAK_B4_R8','RLAK_B4_R9','RLAK_B4_R10b'];
+var RLU_FIELDS = ['RLU_B2_R11','RLU_B3_R11','RLU_B3_R12','RLU_B3_R13','RLU_B4_R11','RLU_B4_R12','RLU_B4_R13b'];
+
+// ============================================================================
+// INIT & AUTH
+// ============================================================================
+window.addEventListener('DOMContentLoaded', function() {
+  if (!isApiConfigured_()) {
+    var errEl = document.getElementById('loginError');
+    errEl.textContent = 'Pengaturan belum selesai: buka file index.html lalu isi GAS_API_URL dengan URL Web App Google Apps Script Anda (berakhiran /exec).';
+    errEl.classList.remove('hidden');
+    showLogin();
+    return;
+  }
+  if (STATE.token) {
+    callApi('checkSession')
+      .then(function(res) {
+        if (res && res.ok) {
+          STATE.user = res.user;
+          enterApp();
+        } else {
+          sessionStorage.removeItem('rekon_pes_token');
+          STATE.token = '';
+          showLogin();
+        }
+      })
+      .catch(function() { showLogin(); });
+  } else {
+    showLogin();
+  }
+});
+
+function showLogin() {
+  document.getElementById('viewApp').classList.add('hidden');
+  document.getElementById('viewLogin').classList.remove('hidden');
+}
+
+function togglePwd() {
+  var el = document.getElementById('inpPass');
+  var btn = document.querySelector('.pwd-toggle');
+  if (el.type === 'password') { el.type = 'text'; btn.textContent = 'Sembunyi'; }
+  else { el.type = 'password'; btn.textContent = 'Lihat'; }
+}
+
+function handleLogin(ev) {
+  ev.preventDefault();
+  var uname = document.getElementById('inpUser').value.trim();
+  var pwd = document.getElementById('inpPass').value.trim();
+  var errEl = document.getElementById('loginError');
+  var btn = document.getElementById('btnLogin');
+  errEl.classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa akun...';
+
+  callApi('loginUser', { username: uname, password: pwd })
+    .then(function(res) {
+      btn.disabled = false;
+      btn.textContent = 'Masuk ke Wilayah Kerja';
+      if (res && res.ok) {
+        STATE.token = res.token;
+        STATE.user = res.user;
+        sessionStorage.setItem('rekon_pes_token', res.token);
+        document.getElementById('inpPass').value = '';
+        enterApp();
+      } else {
+        errEl.textContent = (res && res.message) || 'Login gagal.';
+        errEl.classList.remove('hidden');
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = 'Masuk ke Wilayah Kerja';
+      errEl.textContent = 'Koneksi gagal: ' + err.message;
+      errEl.classList.remove('hidden');
+    });
+}
+
+function handleLogout() {
+  var tok = STATE.token;
+  sessionStorage.removeItem('rekon_pes_token');
+  STATE.token = '';
+  STATE.user = null;
+  STATE.adminInspectingSls = null;
+  showLogin();
+  if (tok && isApiConfigured_()) callApi('logoutUser', { token: tok }).catch(function(){});
+}
+
+function enterApp() {
+  document.getElementById('viewLogin').classList.add('hidden');
+  document.getElementById('viewApp').classList.remove('hidden');
+  document.getElementById('topName').textContent = STATE.user.nama_petugas;
+  document.getElementById('topSub').textContent = STATE.user.kelompok + ' • ' + STATE.user.wilayah_kecamatan;
+
+  if (STATE.user.role === 'admin') {
+    loadAdminDashboard();
+  } else {
+    loadOfficerWorkspace();
+  }
+}
+
+function refreshCurrentView() {
+  if (!STATE.user) return;
+  if (STATE.user.role === 'admin') {
+    if (STATE.adminInspectingSls) openAdminSls(STATE.adminInspectingSls);
+    else loadAdminDashboard();
+  } else {
+    loadOfficerWorkspace();
+  }
+}
+
+// ============================================================================
+// LOADING DATA (PETUGAS & ADMIN)
+// ============================================================================
+function setLoading(flag) {
+  document.getElementById('appLoading').classList.toggle('hidden', !flag);
+}
+
+function loadOfficerWorkspace() {
+  document.getElementById('adminPane').classList.add('hidden');
+  document.getElementById('officerPane').classList.add('hidden');
+  document.getElementById('adminBackBar').classList.add('hidden');
+  setLoading(true);
+
+  callApi('getOfficerWorkspace')
+    .then(function(res) {
+      setLoading(false);
+      if (!res || !res.ok) {
+        if (res && res.authError) { handleLogout(); return; }
+        showToast((res && res.message) || 'Gagal memuat data', 'error');
+        return;
+      }
+      STATE.slsList = res.slsList || [];
+      STATE.kkList = res.kkList || [];
+      STATE.rluList = res.rluList || [];
+      STATE.selectedSls = STATE.slsList.length === 1 ? STATE.slsList[0].idsls : 'ALL';
+      STATE.pageSize = 40;
+      document.getElementById('officerPane').classList.remove('hidden');
+      renderOfficerWorkspace();
+    })
+    .catch(function(err) {
+      setLoading(false);
+      showToast('Error memuat data: ' + err.message, 'error');
+    });
+}
+
+function loadAdminDashboard() {
+  STATE.adminInspectingSls = null;
+  document.getElementById('officerPane').classList.add('hidden');
+  document.getElementById('adminPane').classList.add('hidden');
+  setLoading(true);
+
+  callApi('getAdminDashboard')
+    .then(function(res) {
+      setLoading(false);
+      if (!res || !res.ok) {
+        if (res && res.authError) { handleLogout(); return; }
+        showToast((res && res.message) || 'Gagal memuat dashboard', 'error');
+        return;
+      }
+      STATE.adminData = res;
+      document.getElementById('adminPane').classList.remove('hidden');
+      renderAdminDashboard();
+    })
+    .catch(function(err) {
+      setLoading(false);
+      showToast('Error dashboard: ' + err.message, 'error');
+    });
+}
+
+function openAdminSls(idsls) {
+  STATE.adminInspectingSls = idsls;
+  document.getElementById('adminPane').classList.add('hidden');
+  document.getElementById('officerPane').classList.add('hidden');
+  setLoading(true);
+
+  callApi('getAdminSlsDetail', { idsls: idsls })
+    .then(function(res) {
+      setLoading(false);
+      if (!res || !res.ok) {
+        if (res && res.authError) { handleLogout(); return; }
+        showToast((res && res.message) || 'Gagal memuat SLS', 'error');
+        return;
+      }
+      STATE.slsList = [res.slsInfo];
+      STATE.kkList = res.kkList || [];
+      STATE.rluList = res.rluList || [];
+      STATE.selectedSls = res.slsInfo.idsls;
+      STATE.pageSize = 40;
+      document.getElementById('adminBackBar').classList.remove('hidden');
+      document.getElementById('adminInspectLabel').textContent =
+        'Inspeksi SLS: ' + res.slsInfo.desa + ' ' + res.slsInfo.sls + ' • Mitra: ' + res.slsInfo.petugasRekon +
+        (res.slsInfo.organikTandem ? ' • Tandem: ' + res.slsInfo.organikTandem : '');
+      document.getElementById('officerPane').classList.remove('hidden');
+      renderOfficerWorkspace();
+    })
+    .catch(function(err) {
+      setLoading(false);
+      showToast('Error memuat detail SLS: ' + err.message, 'error');
+    });
+}
+
+function backToAdminDashboard() {
+  loadAdminDashboard();
+}
+
+// ============================================================================
+// RENDER ADMIN DASHBOARD
+// ============================================================================
+function setAdminTab(tab) {
+  STATE.adminTab = tab;
+  document.getElementById('admTabPet').classList.toggle('active', tab === 'petugas');
+  document.getElementById('admTabSls').classList.toggle('active', tab === 'sls');
+  document.getElementById('admPetugasWrap').classList.toggle('hidden', tab !== 'petugas');
+  document.getElementById('admSlsWrap').classList.toggle('hidden', tab !== 'sls');
+}
+
+function renderAdminDashboard() {
+  var d = STATE.adminData;
+  var ov = d.overall;
+  var totUnit = ov.kkTotal + ov.rluTotal;
+  var doneUnit = ov.kkDone + ov.rluDone;
+  var gpsUnit = ov.kkGps + ov.rluGps;
+  var pct = totUnit ? ((doneUnit / totUnit) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('adminKpi').innerHTML =
+    kpiCard('Total Progres (38 SLS)', pct + '%', doneUnit + ' / ' + totUnit + ' unit selesai', pct) +
+    kpiCard('Keluarga (RLK-RLAK)', ov.kkDone + ' / ' + ov.kkTotal, 'GPS ter-tag: ' + ov.kkGps + ' KK', ov.kkTotal ? (ov.kkDone/ov.kkTotal*100) : 0) +
+    kpiCard('Usaha (RLU)', ov.rluDone + ' / ' + ov.rluTotal, 'GPS ter-tag: ' + ov.rluGps + ' usaha', ov.rluTotal ? (ov.rluDone/ov.rluTotal*100) : 0) +
+    kpiCard('Total GPS Tagging', gpsUnit, 'dari ' + totUnit + ' total unit', totUnit ? (gpsUnit/totUnit*100) : 0);
+
+  setAdminTab(STATE.adminTab);
+  renderAdminTables();
+}
+
+function renderAdminTables() {
+  if (!STATE.adminData) return;
+  var q = (document.getElementById('admSearch').value || '').toLowerCase().trim();
+
+  // Petugas table
+  var pets = STATE.adminData.petugasSummary.filter(function(p) {
+    if (!q) return true;
+    return (p.nama_petugas + ' ' + p.kelompok + ' ' + p.wilayah_kecamatan).toLowerCase().indexOf(q) !== -1;
+  });
+  var pHtml = '<table><thead><tr>' +
+    '<th>Petugas Rekon</th><th>Kelompok</th><th>Wilayah</th><th>SLS</th><th>KK Selesai</th><th>RLU Selesai</th><th>Total Progres</th><th>GPS Tag</th><th>Update Terakhir</th>' +
+    '</tr></thead><tbody>';
+  pets.forEach(function(p) {
+    var tot = p.kkTotal + p.rluTotal;
+    var dn = p.kkDone + p.rluDone;
+    var gps = p.kkGps + p.rluGps;
+    var pct = tot ? ((dn / tot) * 100).toFixed(1) : '0.0';
+    pHtml += '<tr>' +
+      '<td><strong>' + esc(p.nama_petugas) + '</strong><div style="font-size:11.5px;color:var(--text-muted)">@' + esc(p.username) + '</div></td>' +
+      '<td><span class="badge ' + (p.kelompok.indexOf('Mitra') !== -1 ? 'badge-navy' : 'badge-indigo') + '">' + esc(p.kelompok) + '</span></td>' +
+      '<td>' + esc(p.wilayah_kecamatan) + '</td>' +
+      '<td>' + p.jmlSls + '</td>' +
+      '<td>' + p.kkDone + ' / ' + p.kkTotal + '</td>' +
+      '<td>' + p.rluDone + ' / ' + p.rluTotal + '</td>' +
+      '<td><strong>' + pct + '%</strong> (' + dn + '/' + tot + ')<div class="progress-track" style="width:95px"><div class="progress-fill" style="width:' + pct + '%"></div></div></td>' +
+      '<td>' + gps + '</td>' +
+      '<td class="mono" style="font-size:11.5px">' + esc(p.lastUpdate || '-') + '</td>' +
+      '</tr>';
+  });
+  pHtml += '</tbody></table>';
+  document.getElementById('admPetugasWrap').innerHTML = pHtml;
+
+  // SLS table
+  var slss = STATE.adminData.slsSummary.filter(function(s) {
+    if (!q) return true;
+    return (s.IDSLS + ' ' + s.Kecamatan + ' ' + s.Desa + ' ' + s.SLS + ' ' + s.Petugas_Rekon).toLowerCase().indexOf(q) !== -1;
+  });
+  var sHtml = '<table><thead><tr>' +
+    '<th>Kecamatan / Kelurahan / SLS</th><th>Petugas Rekon</th><th>PPL PES</th><th>KK</th><th>RLU</th><th>Progres</th><th>GPS</th><th>Aksi</th>' +
+    '</tr></thead><tbody>';
+  slss.forEach(function(s) {
+    var tot = s.kkTotal + s.rluTotal;
+    var dn = s.kkDone + s.rluDone;
+    var gps = s.kkGps + s.rluGps;
+    var pct = tot ? ((dn / tot) * 100).toFixed(1) : '0.0';
+    sHtml += '<tr>' +
+      '<td><strong>' + esc(s.Desa) + ' — ' + esc(s.SLS) + ' (Sub ' + esc(s.SubSLS) + ')</strong>' +
+      '<div style="font-size:11.5px;color:var(--text-muted)">' + esc(s.Kecamatan) + ' • <span class="mono">' + esc(s.IDSLS) + '</span></div></td>' +
+      '<td>' + esc(s.Petugas_Rekon) + '</td>' +
+      '<td style="font-size:12px">' + esc(s.PPL_PES) + '</td>' +
+      '<td>' + s.kkDone + '/' + s.kkTotal + '</td>' +
+      '<td>' + s.rluDone + '/' + s.rluTotal + '</td>' +
+      '<td><strong>' + pct + '%</strong></td>' +
+      '<td>' + gps + '</td>' +
+      '<td><button class="btn btn-sm btn-outline" onclick="openAdminSls(\'' + esc(s.IDSLS) + '\')">Buka SLS</button></td>' +
+      '</tr>';
+  });
+  sHtml += '</tbody></table>';
+  document.getElementById('admSlsWrap').innerHTML = sHtml;
+}
+
+// ============================================================================
+// RENDER OFFICER WORKSPACE
+// ============================================================================
+function renderOfficerWorkspace() {
+  var kkDone = STATE.kkList.filter(function(k){ return k.statusRekon === 'Selesai'; }).length;
+  var kkGps = STATE.kkList.filter(function(k){ return !!k.tagLat; }).length;
+  var rluDone = STATE.rluList.filter(function(r){ return r.statusRekon === 'Selesai'; }).length;
+  var rluGps = STATE.rluList.filter(function(r){ return !!r.tagLat; }).length;
+  var tot = STATE.kkList.length + STATE.rluList.length;
+  var dn = kkDone + rluDone;
+  var gps = kkGps + rluGps;
+  var pct = tot ? ((dn / tot) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('officerKpi').innerHTML =
+    kpiCard('Progres Wilayah', pct + '%', dn + ' / ' + tot + ' unit selesai', pct) +
+    kpiCard('Keluarga (KK)', kkDone + ' / ' + STATE.kkList.length, 'GPS ter-tag: ' + kkGps, STATE.kkList.length ? (kkDone/STATE.kkList.length*100) : 0) +
+    kpiCard('Usaha (RLU)', rluDone + ' / ' + STATE.rluList.length, 'GPS ter-tag: ' + rluGps, STATE.rluList.length ? (rluDone/STATE.rluList.length*100) : 0) +
+    kpiCard('Tagging GPS', gps + ' / ' + tot, 'Koordinat lapangan terekam', tot ? (gps/tot*100) : 0);
+
+  // SLS chips
+  var stripHtml = '';
+  if (STATE.slsList.length > 1) {
+    stripHtml += '<button class="sls-chip ' + (STATE.selectedSls === 'ALL' ? 'active' : '') + '" onclick="selectSls(\'ALL\')">' +
+      '<div class="sls-chip-title">Semua SLS (' + STATE.slsList.length + ')</div>' +
+      '<div class="sls-chip-sub">' + dn + '/' + tot + ' unit selesai</div></button>';
+  }
+  STATE.slsList.forEach(function(s) {
+    var sKk = STATE.kkList.filter(function(k){ return k.idsls === s.idsls; });
+    var sRlu = STATE.rluList.filter(function(r){ return r.idsls === s.idsls; });
+    var sTot = sKk.length + sRlu.length;
+    var sDn = sKk.filter(function(k){ return k.statusRekon === 'Selesai'; }).length +
+              sRlu.filter(function(r){ return r.statusRekon === 'Selesai'; }).length;
+    stripHtml += '<button class="sls-chip ' + (STATE.selectedSls === s.idsls ? 'active' : '') + '" onclick="selectSls(\'' + esc(s.idsls) + '\')">' +
+      '<div class="sls-chip-title">' + esc(s.desa) + ' • ' + esc(s.sls) + '</div>' +
+      '<div class="sls-chip-sub">Sub ' + esc(s.subSls) + ' • ' + sDn + '/' + sTot + ' selesai</div></button>';
+  });
+  document.getElementById('slsStrip').innerHTML = stripHtml;
+
+  // SLS Info Banner (PPL saat PES)
+  var banner = document.getElementById('slsInfoBanner');
+  if (STATE.selectedSls !== 'ALL') {
+    var cur = STATE.slsList.filter(function(s){ return s.idsls === STATE.selectedSls; })[0];
+    if (cur) {
+      banner.classList.remove('hidden');
+      banner.innerHTML =
+        '<div><strong>' + esc(cur.kecamatan) + ' / ' + esc(cur.desa) + ' — ' + esc(cur.sls) + ' (Sub ' + esc(cur.subSls) + ')</strong> ' +
+        '<span class="mono" style="color:var(--text-muted)">(' + esc(cur.idsls) + ')</span></div>' +
+        '<div>Mitra PJ: <strong>' + esc(cur.petugasRekon) + '</strong>' +
+        (cur.organikTandem ? ' &nbsp;|&nbsp; Tandem Organik: <strong>' + esc(cur.organikTandem) + '</strong>' : '') +
+        ' &nbsp;|&nbsp; PPL PES: <span>' + esc(cur.pplPes) + '</span></div>';
+    }
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  document.getElementById('tabBtnKK').textContent = 'Keluarga & AK (' + getScopedKK_().length + ' KK)';
+  document.getElementById('tabBtnRLU').textContent = 'Usaha / RLU (' + getScopedRLU_().length + ')';
+  document.getElementById('tabBtnKK').classList.toggle('active', STATE.workTab === 'kk');
+  document.getElementById('tabBtnRLU').classList.toggle('active', STATE.workTab === 'rlu');
+
+  renderRecordList();
+}
+
+function selectSls(idsls) {
+  STATE.selectedSls = idsls;
+  STATE.pageSize = 40;
+  renderOfficerWorkspace();
+}
+
+function setWorkTab(tab) {
+  STATE.workTab = tab;
+  STATE.pageSize = 40;
+  renderOfficerWorkspace();
+}
+
+function resetPageAndRender() {
+  STATE.pageSize = 40;
+  renderRecordList();
+}
+
+function loadMoreRecords() {
+  STATE.pageSize += 40;
+  renderRecordList();
+}
+
+function getScopedKK_() {
+  if (STATE.selectedSls === 'ALL') return STATE.kkList;
+  return STATE.kkList.filter(function(k){ return k.idsls === STATE.selectedSls; });
+}
+
+function getScopedRLU_() {
+  if (STATE.selectedSls === 'ALL') return STATE.rluList;
+  return STATE.rluList.filter(function(r){ return r.idsls === STATE.selectedSls; });
+}
+
+function renderRecordList() {
+  var q = (document.getElementById('fltSearch').value || '').toLowerCase().trim();
+  var fltDone = document.getElementById('fltDone').value;
+  var fltStatus = document.getElementById('fltStatus').value;
+
+  var items = [];
+  if (STATE.workTab === 'kk') {
+    items = getScopedKK_().filter(function(k) {
+      if (fltDone === 'Belum' && k.statusRekon === 'Selesai') return false;
+      if (fltDone === 'Selesai' && k.statusRekon !== 'Selesai') return false;
+      if (fltDone === 'NO_GPS' && !!k.tagLat) return false;
+      if (fltStatus !== 'ALL') {
+        var hasSt = k.statusRlk === fltStatus || k.members.some(function(m){ return m.statusRlak === fltStatus; });
+        if (!hasSt) return false;
+      }
+      if (q) {
+        var akNames = k.members.map(function(m){ return (m.namaAkSe || '') + ' ' + (m.namaAkPes || ''); }).join(' ');
+        var hay = (k.namaKkSe + ' ' + k.namaKkPes + ' ' + k.alamatSe + ' ' + k.alamatPes + ' ' + k.desa + ' ' + k.sls + ' ' + akNames).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  } else {
+    items = getScopedRLU_().filter(function(r) {
+      if (fltDone === 'Belum' && r.statusRekon === 'Selesai') return false;
+      if (fltDone === 'Selesai' && r.statusRekon !== 'Selesai') return false;
+      if (fltDone === 'NO_GPS' && !!r.tagLat) return false;
+      if (fltStatus !== 'ALL' && r.statusRlu !== fltStatus) return false;
+      if (q) {
+        var hay = (r.namaUsahaSe + ' ' + r.namaUsahaPes + ' ' + r.alamatSe + ' ' + r.alamatPes + ' ' + r.kepalaKeluarga + ' ' + r.namaPemilik + ' ' + r.nikSe + ' ' + r.nikPes + ' ' + r.desa).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  var shown = items.slice(0, STATE.pageSize);
+  document.getElementById('listCountInfo').textContent =
+    'Menampilkan ' + shown.length + ' dari ' + items.length + (STATE.workTab === 'kk' ? ' Keluarga (KK)' : ' Usaha (RLU)');
+
+  var html = '';
+  if (!shown.length) {
+    html = '<div class="loading-box" style="background:#fff;border:1px solid var(--border);border-radius:12px;">Tidak ada data yang cocok dengan filter saat ini.</div>';
+  } else if (STATE.workTab === 'kk') {
+    shown.forEach(function(k) {
+      var title = k.namaKkPes || k.namaKkSe || '(Tanpa Nama KK)';
+      var alt = (k.namaKkSe && k.namaKkPes && k.namaKkSe !== k.namaKkPes) ? ('SE: ' + k.namaKkSe + ' | PES: ' + k.namaKkPes) : '';
+      var addr = k.alamatPes || k.alamatSe || '-';
+      var akNeed = k.members.filter(function(m){ return m.statusRlak && m.statusRlak !== 'Match'; }).length;
+      var mapsUrl = (k.latFasih && k.lngFasih) ? ('https://www.google.com/maps?q=' + encodeURIComponent(k.latFasih + ',' + k.lngFasih)) : '';
+
+      html += '<div class="rec-card ' + (k.statusRekon === 'Selesai' ? 'done' : '') + '">' +
+        '<div class="rec-top"><div>' +
+          '<h3 class="rec-name">' + esc(title) + '</h3>' +
+          (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
+        '</div>' +
+          '<span class="badge ' + (k.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
+          (k.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
+        '</div>' +
+        '<div class="rec-badges">' +
+          statusBadge('RLK: ' + k.statusRlk, k.statusRlk) +
+          '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon RLAK)</span>' +
+          (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+        '</div>' +
+        '<div class="rec-meta">' +
+          '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
+          '<div><strong>Wilayah:</strong> ' + esc(k.desa) + ' • ' + esc(k.sls) + ' (Sub ' + esc(k.subSls) + ') • PPL PES: ' + esc(k.pplPes) + '</div>' +
+        '</div>' +
+        '<div class="rec-actions">' +
+          '<div class="rec-actions-left">' +
+            (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">Tanpa Koord. FASIH</span>') +
+          '</div>' +
+          '<button class="btn btn-sm ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
+            (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    });
+  } else {
+    shown.forEach(function(r) {
+      var title = r.namaUsahaPes || r.namaUsahaSe || '(Tanpa Nama Usaha)';
+      var alt = (r.namaUsahaSe && r.namaUsahaPes && r.namaUsahaSe !== r.namaUsahaPes) ? ('SE: ' + r.namaUsahaSe + ' | PES: ' + r.namaUsahaPes) : '';
+      var addr = r.alamatPes || r.alamatSe || '-';
+      var ownerInfo = [r.kepalaKeluarga ? 'KK: ' + r.kepalaKeluarga : '', r.namaPemilik ? 'Pemilik: ' + r.namaPemilik : ''].filter(Boolean).join(' • ');
+      var mapsUrl = (r.latFasih && r.lngFasih) ? ('https://www.google.com/maps?q=' + encodeURIComponent(r.latFasih + ',' + r.lngFasih)) : '';
+
+      html += '<div class="rec-card ' + (r.statusRekon === 'Selesai' ? 'done' : '') + '">' +
+        '<div class="rec-top"><div>' +
+          '<h3 class="rec-name">' + esc(title) + '</h3>' +
+          (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
+        '</div>' +
+          '<span class="badge ' + (r.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
+          (r.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
+        '</div>' +
+        '<div class="rec-badges">' +
+          statusBadge('RLU: ' + r.statusRlu, r.statusRlu) +
+          (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+        '</div>' +
+        '<div class="rec-meta">' +
+          (ownerInfo ? '<div><strong>' + esc(ownerInfo) + '</strong></div>' : '') +
+          '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
+          '<div><strong>Wilayah:</strong> ' + esc(r.desa) + ' • ' + esc(r.sls) + ' (Sub ' + esc(r.subSls) + ') • PPL PES: ' + esc(r.pplPes) + '</div>' +
+        '</div>' +
+        '<div class="rec-actions">' +
+          '<div class="rec-actions-left">' +
+            (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">Tanpa Koord. FASIH</span>') +
+          '</div>' +
+          '<button class="btn btn-sm ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
+            (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    });
+  }
+
+  document.getElementById('recordList').innerHTML = html;
+  document.getElementById('loadMoreWrap').classList.toggle('hidden', shown.length >= items.length);
+}
+
+// ============================================================================
+// MODAL VERIFIKASI KK (RLK + RLAK) & RLU + SKIP PATTERN RESMI
+// ============================================================================
+function openKKModal(kkGroupId) {
+  var item = STATE.kkList.filter(function(k){ return k.kkGroupId === kkGroupId; })[0];
+  if (!item) return;
+  STATE.modalType = 'kk';
+  STATE.draft = JSON.parse(JSON.stringify(item));
+  if (!STATE.draft.b5Tgl) STATE.draft.b5Tgl = todayIso_();
+  document.getElementById('modalTitle').textContent = 'Verifikasi Keluarga — ' + (item.namaKkPes || item.namaKkSe);
+  document.getElementById('modalSubtitle').textContent = item.desa + ' • ' + item.sls + ' (Sub ' + item.subSls + ') • PPL PES: ' + item.pplPes;
+  document.getElementById('modalStatusRekon').value = item.statusRekon === 'Selesai' ? 'Selesai' : 'Selesai';
+  renderKKModalBody();
+  document.getElementById('verifModal').classList.remove('hidden');
+}
+
+function openRLUModal(rowId) {
+  var item = STATE.rluList.filter(function(r){ return r.rowId === rowId; })[0];
+  if (!item) return;
+  STATE.modalType = 'rlu';
+  STATE.draft = JSON.parse(JSON.stringify(item));
+  if (!STATE.draft.b5Tgl) STATE.draft.b5Tgl = todayIso_();
+  document.getElementById('modalTitle').textContent = 'Verifikasi Usaha — ' + (item.namaUsahaPes || item.namaUsahaSe);
+  document.getElementById('modalSubtitle').textContent = item.desa + ' • ' + item.sls + ' (Sub ' + item.subSls + ') • PPL PES: ' + item.pplPes;
+  document.getElementById('modalStatusRekon').value = item.statusRekon === 'Selesai' ? 'Selesai' : 'Selesai';
+  renderRLUModalBody();
+  document.getElementById('verifModal').classList.remove('hidden');
+}
+
+function closeVerifModal() {
+  document.getElementById('verifModal').classList.add('hidden');
+  STATE.modalType = null;
+  STATE.draft = null;
+}
+
+// ---------- RENDER KK MODAL (RLK + RLAK) ----------
+function renderKKModalBody() {
+  var d = STATE.draft;
+  var html = '';
+
+  // 1. Perbandingan P vs E
+  html += '<div class="compare-grid">' +
+    '<div class="compare-box"><div class="compare-tag tag-pes">Data PES SE2026 (P)</div>' +
+      '<div><strong>KK:</strong> ' + esc(d.namaKkPes || '-') + '</div>' +
+      '<div><strong>Alamat:</strong> ' + esc(d.alamatPes || '-') + '</div>' +
+    '</div>' +
+    '<div class="compare-box"><div class="compare-tag tag-se">Data SE2026 (E)</div>' +
+      '<div><strong>KK:</strong> ' + esc(d.namaKkSe || '-') + '</div>' +
+      '<div><strong>Alamat:</strong> ' + esc(d.alamatSe || '-') + '</div>' +
+    '</div>' +
+  '</div>';
+
+  // 2. Kuesioner RLK (jika Status RLK != Match)
+  var stRlk = d.statusRlk;
+  html += '<div class="q-section">';
+  html += '<div class="q-sec-head"><h3 class="q-sec-title">1. Kuesioner Keluarga (PES.SE2026-RLK)</h3>' + statusBadge(stRlk, stRlk) + '</div>';
+
+  if (stRlk === 'Match' || !stRlk) {
+    html += '<div style="font-size:13px; color:var(--emerald); font-weight:600;">Status RLK sudah Match — tidak perlu verifikasi RLK, langsung lanjut ke Anggota Keluarga (RLAK) di bawah.</div>';
+  } else {
+    var a = d.rlk;
+    var showB3 = (stRlk === 'Hanya ada di PES') || (stRlk === 'Mungkin Match' && a.RLK_B2_R7 === '2. Tidak');
+    var showB4 = (stRlk === 'Hanya ada di SE') || (stRlk === 'Mungkin Match' && a.RLK_B2_R7 === '2. Tidak');
+
+    if (stRlk === 'Mungkin Match') {
+      html += renderBinaryQ('RLK_B2_R7', 'Apakah keluarga pada P (' + esc(d.namaKkPes) + ') dan E (' + esc(d.namaKkSe) + ') merupakan keluarga yang sama?', a.RLK_B2_R7, "setRlkVal('RLK_B2_R7', VAL)", '1. Ya', '2. Tidak');
+      if (a.RLK_B2_R7 === '1. Ya') html += '<div class="stop-pill">STOP RLK — Keluarga sama, lanjutkan ke RLAK/keluarga berikutnya.</div>';
+      if (a.RLK_B2_R7 === '2. Tidak') html += '<div class="branch-pill">Lanjut: Isi Blok III (untuk P) DAN Blok IV (untuk E) di bawah.</div>';
+    }
+
+    if (showB3) {
+      html += '<div style="margin-top:8px; font-size:12px; font-weight:800; color:var(--emerald); text-transform:uppercase;">Blok III — Hanya ada di PES SE2026 (P)</div>';
+      html += renderBinaryQ('RLK_B3_R7', 'Apakah keluarga ' + esc(d.namaKkPes || d.namaKkSe) + ' ada di SLS ini pada Periode Pencacahan PES SE2026?', a.RLK_B3_R7, "setRlkVal('RLK_B3_R7', VAL)", '1. Ya', '2. Tidak');
+      if (a.RLK_B3_R7 === '2. Tidak') {
+        html += renderBinaryQ('RLK_B3_R8', 'Apakah salah satu dari ART ada dan menjadi Kepala Keluarga di SLS ini pada Periode Pencacahan PES SE2026?', a.RLK_B3_R8, "setRlkVal('RLK_B3_R8', VAL)", '1. Ya', '2. Tidak');
+        if (a.RLK_B3_R8 === '2. Tidak') html += '<div class="stop-pill">STOP Blok III — Lanjutkan ke keluarga selanjutnya.</div>';
+      }
+      var showB3R9 = (a.RLK_B3_R7 === '1. Ya') || (a.RLK_B3_R7 === '2. Tidak' && a.RLK_B3_R8 === '1. Ya');
+      if (showB3R9) {
+        html += renderBinaryQ('RLK_B3_R9', 'Apakah keluarga ' + esc(d.namaKkPes || d.namaKkSe) + ' ada di SLS ini saat Periode Pencacahan SE2026 di SLS ini?', a.RLK_B3_R9, "setRlkVal('RLK_B3_R9', VAL)", '1. Ya', '2. Tidak');
+        if (a.RLK_B3_R9 === '1. Ya') html += '<div class="stop-pill">STOP Blok III — Lanjutkan ke keluarga selanjutnya.</div>';
+        if (a.RLK_B3_R9 === '2. Tidak') {
+          html += renderBinaryQ('RLK_B3_R10', 'Apakah Kepala Keluarga tersebut merupakan anggota keluarga lainnya di SLS ini saat Periode Pencacahan SE2026?', a.RLK_B3_R10, "setRlkVal('RLK_B3_R10', VAL)", '1. Ya', '2. Tidak');
+        }
+      }
+    }
+
+    if (showB4) {
+      html += '<div style="margin-top:10px; font-size:12px; font-weight:800; color:var(--indigo); text-transform:uppercase;">Blok IV — Hanya ada di SE2026 (E)</div>';
+      html += renderBinaryQ('RLK_B4_R7', 'Apakah keluarga ' + esc(d.namaKkSe || d.namaKkPes) + ' sekarang masih ada di SLS ini?', a.RLK_B4_R7, "setRlkVal('RLK_B4_R7', VAL)", '1. Ya', '2. Tidak');
+      if (a.RLK_B4_R7 === '1. Ya') html += '<div class="stop-pill">STOP Blok IV — Lanjutkan ke keluarga selanjutnya.</div>';
+      if (a.RLK_B4_R7 === '2. Tidak') {
+        html += renderBinaryQ('RLK_B4_R8', 'Apakah salah satu dari ART sekarang masih ada dan menjadi Kepala Keluarga di SLS ini?', a.RLK_B4_R8, "setRlkVal('RLK_B4_R8', VAL)", '1. Ya', '2. Tidak');
+        if (a.RLK_B4_R8 === '1. Ya') html += '<div class="stop-pill">STOP Blok IV — Lanjutkan ke keluarga selanjutnya.</div>';
+        if (a.RLK_B4_R8 === '2. Tidak') {
+          html += renderBinaryQ('RLK_B4_R9', 'Apakah keluarga ' + esc(d.namaKkSe || d.namaKkPes) + ' ada di SLS ini pada Periode Pencacahan SE2026 di SLS?', a.RLK_B4_R9, "setRlkVal('RLK_B4_R9', VAL)", '1. Ya', '2. Tidak');
+          if (a.RLK_B4_R9 === '2. Tidak') html += '<div class="stop-pill">STOP Blok IV — Lanjutkan ke keluarga selanjutnya.</div>';
+          if (a.RLK_B4_R9 === '1. Ya') {
+            html += renderBinaryQ('RLK_B4_R10b', 'Sejak kapan keluarga ' + esc(d.namaKkSe || d.namaKkPes) + ' sudah tidak tinggal di SLS ini? (bandingkan dengan Tanggal Pencacahan PES R10a)', a.RLK_B4_R10b, "setRlkVal('RLK_B4_R10b', VAL)", '1. Setelah PES', '2. Sebelum PES');
+          }
+        }
+      }
+    }
+  }
+  html += '</div>';
+
+  // 3. Kuesioner RLAK (per Anggota Keluarga yang butuh verifikasi)
+  var akNeeds = d.members.filter(function(m){ return m.statusRlak && m.statusRlak !== 'Match'; });
+  html += '<div class="q-section">';
+  html += '<div class="q-sec-head"><h3 class="q-sec-title">2. Kuesioner Anggota Keluarga (PES.SE2026-RLAK)</h3>' +
+    '<span class="badge badge-navy">' + akNeeds.length + ' dari ' + d.members.length + ' AK perlu rekon</span></div>';
+
+  if (!akNeeds.length) {
+    html += '<div style="font-size:13px; color:var(--text-muted);">Tidak ada anggota keluarga yang perlu verifikasi RLAK pada keluarga ini.</div>';
+  } else {
+    d.members.forEach(function(m, idx) {
+      if (!m.statusRlak || m.statusRlak === 'Match') return;
+      var nm = m.namaAkPes || m.namaAkSe || ('AK #' + (idx+1));
+      var ma = m.rlak;
+      var akDone = isRlakAnswered_(m.statusRlak, ma);
+      html += '<div class="ak-card">' +
+        '<div class="ak-head" onclick="toggleAkBody(\'akBody_' + idx + '\')">' +
+          '<div>' + esc(nm) + ' ' +
+            (m.namaAkSe && m.namaAkPes && m.namaAkSe !== m.namaAkPes ? '<span style="font-weight:500;color:var(--text-muted)">(SE: ' + esc(m.namaAkSe) + ' / PES: ' + esc(m.namaAkPes) + ')</span>' : '') +
+          '</div>' +
+          '<div style="display:flex;gap:5px;align-items:center;">' +
+            statusBadge(m.statusRlak, m.statusRlak) +
+            '<span class="badge ' + (akDone ? 'badge-green' : 'badge-amber') + '">' + (akDone ? 'Terisi' : 'Belum') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div id="akBody_' + idx + '" class="ak-body">';
+
+      var showB3 = (m.statusRlak === 'Hanya ada di PES') || (m.statusRlak === 'Mungkin Match' && ma.RLAK_B2_R8 === '2. Tidak');
+      var showB4 = (m.statusRlak === 'Hanya ada di SE') || (m.statusRlak === 'Mungkin Match' && ma.RLAK_B2_R8 === '2. Tidak');
+
+      if (m.statusRlak === 'Mungkin Match') {
+        html += renderBinaryQ('RLAK_B2_R8', 'Apakah AK pada P (' + esc(m.namaAkPes) + ') dan E (' + esc(m.namaAkSe) + ') merupakan orang yang sama?', ma.RLAK_B2_R8, "setRlakVal(" + idx + ",'RLAK_B2_R8', VAL)", '1. Ya', '2. Tidak');
+        if (ma.RLAK_B2_R8 === '1. Ya') html += '<div class="stop-pill">STOP RLAK — Orang yang sama.</div>';
+        if (ma.RLAK_B2_R8 === '2. Tidak') html += '<div class="branch-pill">Lanjut: Isi Blok III (P) DAN Blok IV (E).</div>';
+      }
+      if (showB3) {
+        html += '<div style="margin-top:6px; font-size:11.5px; font-weight:800; color:var(--emerald); text-transform:uppercase;">Blok III — Hanya di PES (P)</div>';
+        html += renderBinaryQ('RLAK_B3_R8', 'Apakah ' + esc(nm) + ' ada di SLS ini pada Periode Pencacahan PES SE2026?', ma.RLAK_B3_R8, "setRlakVal(" + idx + ",'RLAK_B3_R8', VAL)", '1. Ya', '2. Tidak');
+        if (ma.RLAK_B3_R8 === '2. Tidak') html += '<div class="stop-pill">STOP Blok III.</div>';
+        if (ma.RLAK_B3_R8 === '1. Ya') {
+          html += renderBinaryQ('RLAK_B3_R9', 'Apakah ' + esc(nm) + ' ada di SLS ini saat Periode Pencacahan SE2026 di SLS ini?', ma.RLAK_B3_R9, "setRlakVal(" + idx + ",'RLAK_B3_R9', VAL)", '1. Ya', '2. Tidak');
+          if (ma.RLAK_B3_R9 === '1. Ya') html += '<div class="stop-pill">STOP Blok III.</div>';
+          if (ma.RLAK_B3_R9 === '2. Tidak') {
+            html += renderBinaryQ('RLAK_B3_R10', 'Apakah ' + esc(nm) + ' merupakan anggota keluarga lainnya di SLS ini saat Periode Pencacahan SE2026?', ma.RLAK_B3_R10, "setRlakVal(" + idx + ",'RLAK_B3_R10', VAL)", '1. Ya', '2. Tidak');
+          }
+        }
+      }
+      if (showB4) {
+        html += '<div style="margin-top:8px; font-size:11.5px; font-weight:800; color:var(--indigo); text-transform:uppercase;">Blok IV — Hanya di SE2026 (E)</div>';
+        html += renderBinaryQ('RLAK_B4_R8', 'Apakah ' + esc(nm) + ' sekarang masih ada di SLS ini?', ma.RLAK_B4_R8, "setRlakVal(" + idx + ",'RLAK_B4_R8', VAL)", '1. Ya', '2. Tidak');
+        if (ma.RLAK_B4_R8 === '1. Ya') html += '<div class="stop-pill">STOP Blok IV.</div>';
+        if (ma.RLAK_B4_R8 === '2. Tidak') {
+          html += renderBinaryQ('RLAK_B4_R9', 'Apakah ' + esc(nm) + ' ada di SLS ini pada Periode Pencacahan SE2026 di SLS?', ma.RLAK_B4_R9, "setRlakVal(" + idx + ",'RLAK_B4_R9', VAL)", '1. Ya', '2. Tidak');
+          if (ma.RLAK_B4_R9 === '2. Tidak') html += '<div class="stop-pill">STOP Blok IV.</div>';
+          if (ma.RLAK_B4_R9 === '1. Ya') {
+            html += renderBinaryQ('RLAK_B4_R10b', 'Sejak kapan ' + esc(nm) + ' sudah tidak tinggal di SLS ini? (vs Tgl PES R10a)', ma.RLAK_B4_R10b, "setRlakVal(" + idx + ",'RLAK_B4_R10b', VAL)", '1. Setelah PES', '2. Sebelum PES');
+          }
+        }
+      }
+      html += '</div></div>';
+    });
+  }
+  html += '</div>';
+
+  // 4. GPS Tagging + Blok V & VI
+  html += renderGpsTaggingSection(d);
+  html += renderBlok56Section(d);
+
+  document.getElementById('modalBody').innerHTML = html;
+}
+
+// ---------- RENDER RLU MODAL ----------
+function renderRLUModalBody() {
+  var d = STATE.draft;
+  var a = d.rlu;
+  var html = '';
+
+  html += '<div class="compare-grid">' +
+    '<div class="compare-box"><div class="compare-tag tag-pes">Data PES SE2026 (P)</div>' +
+      '<div><strong>Usaha:</strong> ' + esc(d.namaUsahaPes || '-') + '</div>' +
+      '<div><strong>NIK/ID/NIB:</strong> <span class="mono">' + esc(d.nikPes || '-') + '</span></div>' +
+      '<div><strong>Alamat:</strong> ' + esc(d.alamatPes || '-') + '</div>' +
+    '</div>' +
+    '<div class="compare-box"><div class="compare-tag tag-se">Data SE2026 (E)</div>' +
+      '<div><strong>Usaha:</strong> ' + esc(d.namaUsahaSe || '-') + '</div>' +
+      '<div><strong>NIK/ID/NIB:</strong> <span class="mono">' + esc(d.nikSe || '-') + '</span></div>' +
+      '<div><strong>Alamat:</strong> ' + esc(d.alamatSe || '-') + '</div>' +
+    '</div>' +
+  '</div>';
+
+  if (d.kepalaKeluarga || d.namaPemilik) {
+    html += '<div class="alert-box alert-info" style="font-size:12.5px;">' +
+      '<strong>Kepala Keluarga:</strong> ' + esc(d.kepalaKeluarga || '-') + ' &nbsp;|&nbsp; ' +
+      '<strong>Nama Pemilik Usaha:</strong> ' + esc(d.namaPemilik || '-') +
+    '</div>';
+  }
+
+  var st = d.statusRlu;
+  var nm = d.namaUsahaPes || d.namaUsahaSe || 'usaha ini';
+  var showB3 = (st === 'Hanya ada di PES') || (st === 'Mungkin Match' && a.RLU_B2_R11 === '2. Tidak');
+  var showB4 = (st === 'Hanya ada di SE') || (st === 'Mungkin Match' && a.RLU_B2_R11 === '2. Tidak');
+
+  html += '<div class="q-section">';
+  html += '<div class="q-sec-head"><h3 class="q-sec-title">1. Kuesioner Usaha / Perusahaan (PES.SE2026-RLU)</h3>' + statusBadge(st, st) + '</div>';
+
+  if (st === 'Mungkin Match') {
+    html += renderBinaryQ('RLU_B2_R11', 'Apakah usaha pada P (' + esc(d.namaUsahaPes) + ') dan baris E (' + esc(d.namaUsahaSe) + ') merupakan usaha yang sama?', a.RLU_B2_R11, "setRluVal('RLU_B2_R11', VAL)", '1. Ya', '2. Tidak');
+    if (a.RLU_B2_R11 === '1. Ya') html += '<div class="stop-pill">STOP RLU — Usaha yang sama, lanjutkan ke usaha selanjutnya.</div>';
+    if (a.RLU_B2_R11 === '2. Tidak') html += '<div class="branch-pill">Lanjut: Isi Blok III (untuk usaha P) DAN Blok IV (untuk usaha E) di bawah.</div>';
+  }
+
+  if (showB3) {
+    html += '<div style="margin-top:8px; font-size:12px; font-weight:800; color:var(--emerald); text-transform:uppercase;">Blok III — Hanya ada di PES SE2026 (P)</div>';
+    html += renderBinaryQ('RLU_B3_R11', 'Apakah ' + esc(nm) + ' ada di SLS ini pada periode pencacahan PES SE2026?', a.RLU_B3_R11, "setRluVal('RLU_B3_R11', VAL)", '1. Ya', '2. Tidak');
+    if (a.RLU_B3_R11 === '2. Tidak') html += '<div class="stop-pill">STOP Blok III — Lanjutkan ke usaha selanjutnya.</div>';
+    if (a.RLU_B3_R11 === '1. Ya') {
+      html += renderBinaryQ('RLU_B3_R12', 'Apakah ' + esc(nm) + ' ada di SLS ini saat Periode Pencacahan SE2026 di SLS?', a.RLU_B3_R12, "setRluVal('RLU_B3_R12', VAL)", '1. Ya', '2. Tidak');
+      if (a.RLU_B3_R12 === '1. Ya') html += '<div class="stop-pill">STOP Blok III — Lanjutkan ke usaha selanjutnya.</div>';
+      if (a.RLU_B3_R12 === '2. Tidak') {
+        html += renderBinaryQ('RLU_B3_R13', 'Apakah ' + esc(nm) + ' ini sudah beroperasi pada periode Pencacahan SE2026?', a.RLU_B3_R13, "setRluVal('RLU_B3_R13', VAL)", '1. Ya', '2. Tidak');
+      }
+    }
+  }
+
+  if (showB4) {
+    html += '<div style="margin-top:10px; font-size:12px; font-weight:800; color:var(--indigo); text-transform:uppercase;">Blok IV — Hanya ada di SE2026 (E)</div>';
+    html += renderBinaryQ('RLU_B4_R11', 'Apakah ' + esc(nm) + ' sekarang masih ada di SLS ini?', a.RLU_B4_R11, "setRluVal('RLU_B4_R11', VAL)", '1. Ya', '2. Tidak');
+    if (a.RLU_B4_R11 === '1. Ya') html += '<div class="stop-pill">STOP Blok IV — Lanjutkan ke usaha selanjutnya.</div>';
+    if (a.RLU_B4_R11 === '2. Tidak') {
+      html += renderBinaryQ('RLU_B4_R12', 'Apakah ' + esc(nm) + ' ada di SLS ini pada Periode Pencacahan SE2026 di SLS?', a.RLU_B4_R12, "setRluVal('RLU_B4_R12', VAL)", '1. Ya', '2. Tidak');
+      if (a.RLU_B4_R12 === '2. Tidak') html += '<div class="stop-pill">STOP Blok IV — Lanjutkan ke usaha selanjutnya.</div>';
+      if (a.RLU_B4_R12 === '1. Ya') {
+        html += renderBinaryQ('RLU_B4_R13b', 'Apakah ' + esc(nm) + ' sudah tutup/pindah di SLS ini? (bandingkan dengan Tanggal Pencacahan PES R13a)', a.RLU_B4_R13b, "setRluVal('RLU_B4_R13b', VAL)", '1. Setelah PES', '2. Sebelum PES');
+      }
+    }
+  }
+  html += '</div>';
+
+  html += renderGpsTaggingSection(d);
+  html += renderBlok56Section(d);
+  document.getElementById('modalBody').innerHTML = html;
+}
+
+// ============================================================================
+// FIELD VALUE SETTERS + AUTOMATIC SKIP CLEANUP
+// ============================================================================
+function setRlkVal(field, val) {
+  var a = STATE.draft.rlk;
+  a[field] = val;
+  // Bersihkan jawaban hilir yang otomatis ter-skip
+  if (field === 'RLK_B2_R7' && val === '1. Ya') {
+    ['RLK_B3_R7','RLK_B3_R8','RLK_B3_R9','RLK_B3_R10','RLK_B4_R7','RLK_B4_R8','RLK_B4_R9','RLK_B4_R10b'].forEach(function(k){ a[k]=''; });
+  }
+  if (field === 'RLK_B3_R7' && val === '1. Ya') a.RLK_B3_R8 = '';
+  if (field === 'RLK_B3_R8' && val === '2. Tidak') { a.RLK_B3_R9 = ''; a.RLK_B3_R10 = ''; }
+  if (field === 'RLK_B3_R9' && val === '1. Ya') a.RLK_B3_R10 = '';
+  if (field === 'RLK_B4_R7' && val === '1. Ya') { a.RLK_B4_R8 = ''; a.RLK_B4_R9 = ''; a.RLK_B4_R10b = ''; }
+  if (field === 'RLK_B4_R8' && val === '1. Ya') { a.RLK_B4_R9 = ''; a.RLK_B4_R10b = ''; }
+  if (field === 'RLK_B4_R9' && val === '2. Tidak') a.RLK_B4_R10b = '';
+  syncDraftTextInputs_();
+  renderKKModalBody();
+}
+
+function setRlakVal(memberIdx, field, val) {
+  var ma = STATE.draft.members[memberIdx].rlak;
+  ma[field] = val;
+  if (field === 'RLAK_B2_R8' && val === '1. Ya') {
+    ['RLAK_B3_R8','RLAK_B3_R9','RLAK_B3_R10','RLAK_B4_R8','RLAK_B4_R9','RLAK_B4_R10b'].forEach(function(k){ ma[k]=''; });
+  }
+  if (field === 'RLAK_B3_R8' && val === '2. Tidak') { ma.RLAK_B3_R9 = ''; ma.RLAK_B3_R10 = ''; }
+  if (field === 'RLAK_B3_R9' && val === '1. Ya') ma.RLAK_B3_R10 = '';
+  if (field === 'RLAK_B4_R8' && val === '1. Ya') { ma.RLAK_B4_R9 = ''; ma.RLAK_B4_R10b = ''; }
+  if (field === 'RLAK_B4_R9' && val === '2. Tidak') ma.RLAK_B4_R10b = '';
+  syncDraftTextInputs_();
+  renderKKModalBody();
+}
+
+function setRluVal(field, val) {
+  var a = STATE.draft.rlu;
+  a[field] = val;
+  if (field === 'RLU_B2_R11' && val === '1. Ya') {
+    ['RLU_B3_R11','RLU_B3_R12','RLU_B3_R13','RLU_B4_R11','RLU_B4_R12','RLU_B4_R13b'].forEach(function(k){ a[k]=''; });
+  }
+  if (field === 'RLU_B3_R11' && val === '2. Tidak') { a.RLU_B3_R12 = ''; a.RLU_B3_R13 = ''; }
+  if (field === 'RLU_B3_R12' && val === '1. Ya') a.RLU_B3_R13 = '';
+  if (field === 'RLU_B4_R11' && val === '1. Ya') { a.RLU_B4_R12 = ''; a.RLU_B4_R13b = ''; }
+  if (field === 'RLU_B4_R12' && val === '2. Tidak') a.RLU_B4_R13b = '';
+  syncDraftTextInputs_();
+  renderRLUModalBody();
+}
+
+function syncDraftTextInputs_() {
+  if (!STATE.draft) return;
+  var n = document.getElementById('inpB5Nama');
+  var h = document.getElementById('inpB5Hp');
+  var t = document.getElementById('inpB5Tgl');
+  var c = document.getElementById('inpB6Cat');
+  if (n) STATE.draft.b5Nama = n.value;
+  if (h) STATE.draft.b5Hp = h.value;
+  if (t) STATE.draft.b5Tgl = t.value;
+  if (c) STATE.draft.b6Catatan = c.value;
+}
+
+function toggleAkBody(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('hidden');
+}
+
+function isRlakAnswered_(st, a) {
+  if (st === 'Mungkin Match') return !!a.RLAK_B2_R8;
+  if (st === 'Hanya ada di PES') return !!a.RLAK_B3_R8;
+  if (st === 'Hanya ada di SE') return !!a.RLAK_B4_R8;
+  return true;
+}
+
+// ============================================================================
+// GPS TAGGING LOKASI (HTML5 GEOLOCATION + AKURASI + WAKTU + FALLBACK MANUAL)
+// ============================================================================
+function renderGpsTaggingSection(d) {
+  var accNum = parseFloat(d.tagAcc);
+  var accBadge = '';
+  if (d.tagAcc) {
+    if (accNum <= 20) accBadge = '<span class="badge badge-green">Sangat Akurat</span>';
+    else if (accNum <= 50) accBadge = '<span class="badge badge-amber">Cukup Akurat</span>';
+    else accBadge = '<span class="badge badge-rose">Kurang Akurat — Coba Ambil Ulang</span>';
+  }
+
+  var distNote = '';
+  if (d.tagLat && d.tagLng && d.latFasih && d.lngFasih) {
+    var dist = haversineMeters_(parseFloat(d.latFasih), parseFloat(d.lngFasih), parseFloat(d.tagLat), parseFloat(d.tagLng));
+    if (!isNaN(dist)) {
+      var distTxt = dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' meter';
+      distNote = '<div style="margin-top:8px; font-size:12px; color:var(--text-muted);">Jarak dari titik FASIH awal: <strong>' + distTxt + '</strong>' +
+        (dist > 100 ? ' <span class="badge badge-amber">Selisih &gt; 100m</span>' : ' <span class="badge badge-green">Dekat titik awal</span>') + '</div>';
+    }
+  }
+
+  var tagMapsUrl = (d.tagLat && d.tagLng) ? ('https://www.google.com/maps?q=' + encodeURIComponent(d.tagLat + ',' + d.tagLng)) : '';
+  var fasihMapsUrl = (d.latFasih && d.lngFasih) ? ('https://www.google.com/maps?q=' + encodeURIComponent(d.latFasih + ',' + d.lngFasih)) : '';
+
+  return '<div class="gps-box">' +
+    '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">' +
+      '<div>' +
+        '<div style="font-size:13.5px; font-weight:800; color:var(--emerald);">Tagging Koordinat Lokasi Lapangan (GPS)</div>' +
+        '<div style="font-size:12px; color:var(--text-muted);">Rekam Latitude, Longitude, Akurasi (meter), &amp; Waktu Tagging saat berada di lokasi.</div>' +
+      '</div>' +
+      (fasihMapsUrl ? '<a class="btn btn-sm btn-outline" href="' + fasihMapsUrl + '" target="_blank" rel="noopener">Lihat Titik FASIH</a>' : '') +
+    '</div>' +
+
+    '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">' +
+      '<button type="button" id="btnCaptureGps" class="btn btn-success" onclick="captureGpsNow()">' +
+        (d.tagLat ? 'Ambil Ulang GPS Sekarang' : 'Ambil GPS Sekarang') +
+      '</button>' +
+      (tagMapsUrl ? '<a class="btn btn-outline" href="' + tagMapsUrl + '" target="_blank" rel="noopener">Cek Titik Tag di Maps</a>' : '') +
+    '</div>' +
+    '<div id="gpsStatusMsg" style="font-size:12px; margin-top:8px; font-weight:600; color:var(--navy);"></div>' +
+
+    (d.tagLat ? (
+      '<div class="gps-coords-grid">' +
+        '<div class="gps-stat"><div class="gps-stat-label">Latitude</div><div class="gps-stat-val mono">' + esc(d.tagLat) + '</div></div>' +
+        '<div class="gps-stat"><div class="gps-stat-label">Longitude</div><div class="gps-stat-val mono">' + esc(d.tagLng) + '</div></div>' +
+        '<div class="gps-stat"><div class="gps-stat-label">Akurasi</div><div class="gps-stat-val mono">±' + esc(d.tagAcc || '-') + ' m</div><div style="margin-top:3px">' + accBadge + '</div></div>' +
+      '</div>' +
+      '<div style="margin-top:8px; font-size:12px; color:var(--text-muted);">Waktu Tagging: <strong class="mono">' + esc(d.tagWaktu || '-') + '</strong></div>' +
+      distNote
+    ) : '<div style="margin-top:8px; font-size:12px; color:var(--amber); font-weight:600;">Belum ada tagging koordinat GPS pada unit ini.</div>') +
+
+    '<details style="margin-top:10px; font-size:12px; color:var(--text-muted);">' +
+      '<summary style="cursor:pointer; font-weight:700;">Input koordinat manual (cadangan jika GPS browser diblokir)</summary>' +
+      '<div class="two-col" style="margin-top:8px;">' +
+        '<div><label class="field-label">Latitude (contoh: -2.1385472)</label><input id="inpManLat" class="input mono" value="' + esc(d.tagLat || '') + '" placeholder="-2.13..." /></div>' +
+        '<div><label class="field-label">Longitude (contoh: 106.1003906)</label><input id="inpManLng" class="input mono" value="' + esc(d.tagLng || '') + '" placeholder="106.10..." /></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-sm btn-outline" style="margin-top:8px;" onclick="applyManualCoords()">Terapkan Koordinat Manual</button>' +
+    '</details>' +
+  '</div>';
+}
+
+function captureGpsNow() {
+  var msgEl = document.getElementById('gpsStatusMsg');
+  var btn = document.getElementById('btnCaptureGps');
+  if (!navigator.geolocation) {
+    msgEl.style.color = 'var(--rose)';
+    msgEl.textContent = 'Browser perangkat ini tidak mendukung Geolocation. Gunakan input koordinat manual di bawah.';
+    return;
+  }
+
+  syncDraftTextInputs_();
+  btn.disabled = true;
+  btn.textContent = 'Mengunci sinyal GPS...';
+  msgEl.style.color = 'var(--navy)';
+  msgEl.textContent = 'Mengambil lokasi presisi tinggi (pastikan GPS HP aktif dan izin lokasi disetujui)...';
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      var lat = pos.coords.latitude.toFixed(7);
+      var lng = pos.coords.longitude.toFixed(7);
+      var acc = Math.round(pos.coords.accuracy);
+      STATE.draft.tagLat = String(lat);
+      STATE.draft.tagLng = String(lng);
+      STATE.draft.tagAcc = String(acc);
+      STATE.draft.tagWaktu = nowLocalStr_();
+      if (STATE.modalType === 'kk') renderKKModalBody();
+      else renderRLUModalBody();
+      showToast('GPS terekam: ' + lat + ', ' + lng + ' (±' + acc + 'm)', 'success');
+    },
+    function(err) {
+      btn.disabled = false;
+      btn.textContent = STATE.draft.tagLat ? 'Ambil Ulang GPS Sekarang' : 'Ambil GPS Sekarang';
+      msgEl.style.color = 'var(--rose)';
+      if (err.code === 1) {
+        msgEl.textContent = 'Izin lokasi ditolak. Aktifkan izin Lokasi untuk browser di Pengaturan HP lalu coba lagi (atau gunakan input manual).';
+      } else if (err.code === 2) {
+        msgEl.textContent = 'Sinyal GPS tidak tersedia. Coba pindah ke area terbuka atau aktifkan GPS akurasi tinggi.';
+      } else {
+        msgEl.textContent = 'Waktu tunggu GPS habis (timeout). Silakan tekan tombol Ambil GPS sekali lagi.';
+      }
+    },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+}
+
+function applyManualCoords() {
+  var lat = (document.getElementById('inpManLat').value || '').trim().replace(',', '.');
+  var lng = (document.getElementById('inpManLng').value || '').trim().replace(',', '.');
+  if (!lat || !lng || isNaN(Number(lat)) || isNaN(Number(lng))) {
+    showToast('Masukkan angka Latitude & Longitude yang valid.', 'error');
+    return;
+  }
+  syncDraftTextInputs_();
+  STATE.draft.tagLat = Number(lat).toFixed(7);
+  STATE.draft.tagLng = Number(lng).toFixed(7);
+  STATE.draft.tagAcc = 'Manual';
+  STATE.draft.tagWaktu = nowLocalStr_();
+  if (STATE.modalType === 'kk') renderKKModalBody();
+  else renderRLUModalBody();
+  showToast('Koordinat manual diterapkan.', 'success');
+}
+
+function renderBlok56Section(d) {
+  return '<div class="q-section">' +
+    '<div class="q-sec-head"><h3 class="q-sec-title">Blok V (Responden) &amp; Blok VI (Catatan)</h3></div>' +
+    '<div class="two-col" style="margin-bottom:10px;">' +
+      '<div><label class="field-label" for="inpB5Nama">Nama Responden</label><input id="inpB5Nama" class="input" value="' + esc(d.b5Nama || '') + '" placeholder="Nama pemberi jawaban" /></div>' +
+      '<div><label class="field-label" for="inpB5Hp">No HP / Telepon Responden</label><input id="inpB5Hp" class="input mono" type="tel" value="' + esc(d.b5Hp || '') + '" placeholder="08..." /></div>' +
+    '</div>' +
+    '<div class="form-group">' +
+      '<label class="field-label" for="inpB5Tgl">Tanggal Pelaksanaan</label>' +
+      '<input id="inpB5Tgl" class="input" type="date" value="' + esc(d.b5Tgl || todayIso_()) + '" style="max-width:220px;" />' +
+    '</div>' +
+    '<div class="form-group" style="margin-bottom:0;">' +
+      '<label class="field-label" for="inpB6Cat">Catatan Verifikasi Lapangan (Blok VI)</label>' +
+      '<textarea id="inpB6Cat" class="textarea" placeholder="Tulis keterangan tambahan (pindah/tutup, perubahan nama usaha/KK, dsb.)">' + esc(d.b6Catatan || '') + '</textarea>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderBinaryQ(code, text, currentVal, onClickTemplate, opt1, opt2) {
+  var c1 = onClickTemplate.replace('VAL', "'" + opt1 + "'");
+  var c2 = onClickTemplate.replace('VAL', "'" + opt2 + "'");
+  return '<div class="q-item">' +
+    '<div class="q-text"><span class="q-code">' + esc(code) + '</span>' + text + '</div>' +
+    '<div class="opt-group">' +
+      '<button type="button" class="opt-btn ' + (currentVal === opt1 ? 'selected-1' : '') + '" onclick="' + c1 + '">' + esc(opt1) + '</button>' +
+      '<button type="button" class="opt-btn ' + (currentVal === opt2 ? 'selected-2' : '') + '" onclick="' + c2 + '">' + esc(opt2) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+// ============================================================================
+// SIMPAN KE GOOGLE SHEETS
+// ============================================================================
+function saveCurrentModal() {
+  if (!STATE.draft) return;
+  syncDraftTextInputs_();
+  var statusRekon = document.getElementById('modalStatusRekon').value;
+  var btn = document.getElementById('btnSaveVerif');
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan ke Sheets...';
+
+  if (STATE.modalType === 'kk') {
+    var payload = {
+      kkGroupId: STATE.draft.kkGroupId,
+      rlk: STATE.draft.rlk,
+      members: STATE.draft.members.map(function(m) { return { rowId: m.rowId, rlak: m.rlak }; }),
+      b5Nama: STATE.draft.b5Nama,
+      b5Hp: STATE.draft.b5Hp,
+      b5Tgl: STATE.draft.b5Tgl,
+      b6Catatan: STATE.draft.b6Catatan,
+      tagLat: STATE.draft.tagLat,
+      tagLng: STATE.draft.tagLng,
+      tagAcc: STATE.draft.tagAcc,
+      tagWaktu: STATE.draft.tagWaktu,
+      statusRekon: statusRekon
+    };
+    callApi('saveKKUpdate', { payload: payload })
+      .then(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Verifikasi';
+        if (!res || !res.ok) {
+          if (res && res.authError) { closeVerifModal(); handleLogout(); return; }
+          showToast((res && res.message) || 'Gagal menyimpan', 'error');
+          return;
+        }
+        STATE.draft.statusRekon = statusRekon;
+        STATE.draft.updatedAt = res.updatedAt;
+        STATE.draft.updatedBy = res.updatedBy;
+        for (var i = 0; i < STATE.kkList.length; i++) {
+          if (STATE.kkList[i].kkGroupId === STATE.draft.kkGroupId) {
+            STATE.kkList[i] = JSON.parse(JSON.stringify(STATE.draft));
+            break;
+          }
+        }
+        closeVerifModal();
+        renderOfficerWorkspace();
+        showToast('Data Keluarga & GPS berhasil disimpan!', 'success');
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Verifikasi';
+        showToast('Error simpan: ' + err.message, 'error');
+      });
+  } else {
+    var payloadRlu = {
+      rowId: STATE.draft.rowId,
+      rlu: STATE.draft.rlu,
+      b5Nama: STATE.draft.b5Nama,
+      b5Hp: STATE.draft.b5Hp,
+      b5Tgl: STATE.draft.b5Tgl,
+      b6Catatan: STATE.draft.b6Catatan,
+      tagLat: STATE.draft.tagLat,
+      tagLng: STATE.draft.tagLng,
+      tagAcc: STATE.draft.tagAcc,
+      tagWaktu: STATE.draft.tagWaktu,
+      statusRekon: statusRekon
+    };
+    callApi('saveRLUUpdate', { payload: payloadRlu })
+      .then(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Verifikasi';
+        if (!res || !res.ok) {
+          if (res && res.authError) { closeVerifModal(); handleLogout(); return; }
+          showToast((res && res.message) || 'Gagal menyimpan', 'error');
+          return;
+        }
+        STATE.draft.statusRekon = statusRekon;
+        STATE.draft.updatedAt = res.updatedAt;
+        STATE.draft.updatedBy = res.updatedBy;
+        for (var i = 0; i < STATE.rluList.length; i++) {
+          if (STATE.rluList[i].rowId === STATE.draft.rowId) {
+            STATE.rluList[i] = JSON.parse(JSON.stringify(STATE.draft));
+            break;
+          }
+        }
+        closeVerifModal();
+        renderOfficerWorkspace();
+        showToast('Data Usaha & GPS berhasil disimpan!', 'success');
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Verifikasi';
+        showToast('Error simpan: ' + err.message, 'error');
+      });
+  }
+}
+
+// ============================================================================
+// GANTI PASSWORD
+// ============================================================================
+function openPwdModal() {
+  document.getElementById('pwdOld').value = '';
+  document.getElementById('pwdNew').value = '';
+  document.getElementById('pwdErr').classList.add('hidden');
+  document.getElementById('pwdModal').classList.remove('hidden');
+}
+
+function closePwdModal() {
+  document.getElementById('pwdModal').classList.add('hidden');
+}
+
+function submitChangePassword() {
+  var oldP = document.getElementById('pwdOld').value.trim();
+  var newP = document.getElementById('pwdNew').value.trim();
+  var errEl = document.getElementById('pwdErr');
+  var btn = document.getElementById('btnSavePwd');
+  errEl.classList.add('hidden');
+  btn.disabled = true;
+
+  callApi('changePassword', { oldPass: oldP, newPass: newP })
+    .then(function(res) {
+      btn.disabled = false;
+      if (res && res.ok) {
+        closePwdModal();
+        showToast(res.message, 'success');
+      } else {
+        errEl.textContent = (res && res.message) || 'Gagal mengganti password.';
+        errEl.classList.remove('hidden');
+      }
+    })
+    .catch(function(err) {
+      btn.disabled = false;
+      errEl.textContent = 'Error: ' + err.message;
+      errEl.classList.remove('hidden');
+    });
+}
+
+// ============================================================================
+// UTILITAS
+// ============================================================================
+function kpiCard(label, val, sub, pct) {
+  var p = Math.max(0, Math.min(100, Number(pct) || 0));
+  return '<div class="kpi-card">' +
+    '<div class="kpi-label">' + esc(label) + '</div>' +
+    '<div class="kpi-val">' + esc(val) + '</div>' +
+    '<div class="kpi-sub">' + esc(sub) + '</div>' +
+    '<div class="progress-track"><div class="progress-fill" style="width:' + p + '%"></div></div>' +
+  '</div>';
+}
+
+function statusBadge(label, status) {
+  var cls = 'badge-slate';
+  if (status === 'Mungkin Match') cls = 'badge-amber';
+  else if (status === 'Hanya ada di PES') cls = 'badge-green';
+  else if (status === 'Hanya ada di SE') cls = 'badge-indigo';
+  else if (status === 'Match') cls = 'badge-slate';
+  return '<span class="badge ' + cls + '">' + esc(label) + '</span>';
+}
+
+function haversineMeters_(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  var toRad = function(x) { return x * Math.PI / 180; };
+  var dLat = toRad(lat2 - lat1);
+  var dLon = toRad(lon2 - lon1);
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLon/2) * Math.sin(dLon/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function todayIso_() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function nowLocalStr_() {
+  var d = new Date();
+  var pad = function(n) { return String(n).padStart(2, '0'); };
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' +
+         pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+var toastTimer = null;
+function showToast(msg, type) {
+  var el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.className = 'toast ' + (type || '');
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 3600);
+}
+</script>
+</body>
+</html>
