@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>Rekon Lapangan PES SE2026 — BPS Kota Pangkalpinang</title>
+  <title>SEBALAI PES — Sistem Bantu Lapangan &amp; Integrasi Rekonsiliasi PES SE2026 Pangkal Pinang</title>
+  <meta name="theme-color" content="#c85a17" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23E87D2F'/%3E%3Cstop offset='100%25' stop-color='%23B84F12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='112' height='112' rx='26' fill='url(%23g)'/%3E%3Cg stroke='%23fff' stroke-width='2.6' stroke-linecap='round' fill='none'%3E%3Cline x1='38' y1='90' x2='60' y2='99'/%3E%3Cline x1='60' y1='99' x2='82' y2='90'/%3E%3C/g%3E%3Ccircle cx='38' cy='90' r='4.8' fill='%230F766E' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='60' cy='99' r='5.2' fill='%230F766E' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='82' cy='90' r='4.8' fill='%230F766E' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M60 36C45.2 36 34 47.2 34 61.5 34 75.5 52.5 87.2 60 93.2 67.5 87.2 86 75.5 86 61.5 86 47.2 74.8 36 60 36Z' fill='%23fff'/%3E%3Ccircle cx='60' cy='60.5' r='15.5' fill='url(%23g)'/%3E%3Cpath d='M52.5 60.8L57.8 66.2 68.5 54.8' fill='none' stroke='%23fff' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M60 15.5C54.5 23.5 44.5 29.8 31.5 32.5L34.2 36.2C45.5 33.8 54.5 28.4 60 21.8 65.5 28.4 74.5 33.8 85.8 36.2L88.5 32.5C75.5 29.8 65.5 23.5 60 15.5Z' fill='%23fff'/%3E%3Cpath d='M60 21.8C54.5 28.4 45.5 33.8 34.2 36.2L35.8 38.4C46.4 36 54.8 30.8 60 24.4 65.2 30.8 73.6 36 84.2 38.4L85.8 36.2C74.5 33.8 65.5 28.4 60 21.8Z' fill='%230F766E'/%3E%3Cpath d='M60 24.4C53.2 33.2 41.2 40.2 25 43.2L28.5 47.6C42.8 44.6 53.6 38.2 60 30.5 66.4 38.2 77.2 44.6 91.5 47.6L95 43.2C78.8 40.2 66.8 33.2 60 24.4Z' fill='%23fff'/%3E%3Cpath d='M60 30.5C53.6 38.2 42.8 44.6 28.5 47.6L30.3 49.9C43.8 47 54 40.8 60 33.4 66 40.8 76.2 47 89.7 49.9L91.5 47.6C77.2 44.6 66.4 38.2 60 30.5Z' fill='%230F766E'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -546,18 +548,77 @@
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+    .req-star { color: var(--rose); font-weight: 800; margin-left: 2px; }
+    .input-invalid {
+      border-color: var(--rose) !important;
+      background: #fff5f6 !important;
+      box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.14) !important;
+    }
+    .brand-acro {
+      margin: 4px 0 0; font-size: 12.5px; color: var(--text); font-weight: 600; line-height: 1.4;
+    }
+    .brand-bps {
+      display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy); border: 1px solid #f4c29a;
+      font-size: 11px; font-weight: 700;
+    }
+    .brand-logo-login {
+      width: 60px; height: 60px; flex-shrink: 0; border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(184, 79, 18, 0.28);
+      display: block;
+    }
+    .topbar-brand-wrap {
+      display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+    }
+    .brand-logo-top {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      display: block;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Shared Inline Vector Logo SEBALAI PES -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="sebalaiBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E87D2F"/>
+        <stop offset="55%" stop-color="#D4651D"/>
+        <stop offset="100%" stop-color="#B84F12"/>
+      </linearGradient>
+    </defs>
+    <symbol id="iconSebalaiPes" viewBox="0 0 120 120">
+      <rect x="0" y="0" width="120" height="120" rx="28" fill="url(#sebalaiBgGrad)"/>
+      <g stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <line x1="38" y1="90" x2="60" y2="99"/>
+        <line x1="60" y1="99" x2="82" y2="90"/>
+        <line x1="38" y1="90" x2="48" y2="85.5" opacity="0.85"/>
+        <line x1="82" y1="90" x2="72" y2="85.5" opacity="0.85"/>
+      </g>
+      <circle cx="38" cy="90" r="4.8" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+      <circle cx="60" cy="99" r="5.2" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+      <circle cx="82" cy="90" r="4.8" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.4"/>
+      <path d="M60 36 C45.2 36 34 47.2 34 61.5 C34 75.5 52.5 87.2 60 93.2 C67.5 87.2 86 75.5 86 61.5 C86 47.2 74.8 36 60 36 Z" fill="#FFFFFF"/>
+      <circle cx="60" cy="60.5" r="15.5" fill="url(#sebalaiBgGrad)"/>
+      <path d="M52.5 60.8 L57.8 66.2 L68.5 54.8" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 15.5 C54.5 23.5 44.5 29.8 31.5 32.5 L34.2 36.2 C45.5 33.8 54.5 28.4 60 21.8 C65.5 28.4 74.5 33.8 85.8 36.2 L88.5 32.5 C75.5 29.8 65.5 23.5 60 15.5 Z" fill="#FFFFFF"/>
+      <path d="M60 21.8 C54.5 28.4 45.5 33.8 34.2 36.2 L35.8 38.4 C46.4 36.0 54.8 30.8 60 24.4 C65.2 30.8 73.6 36.0 84.2 38.4 L85.8 36.2 C74.5 33.8 65.5 28.4 60 21.8 Z" fill="#0F766E"/>
+      <path d="M60 24.4 C53.2 33.2 41.2 40.2 25 43.2 L28.5 47.6 C42.8 44.6 53.6 38.2 60 30.5 C66.4 38.2 77.2 44.6 91.5 47.6 L95 43.2 C78.8 40.2 66.8 33.2 60 24.4 Z" fill="#FFFFFF"/>
+      <path d="M60 30.5 C53.6 38.2 42.8 44.6 28.5 47.6 L30.3 49.9 C43.8 47.0 54.0 40.8 60 33.4 C66.0 40.8 76.2 47.0 89.7 49.9 L91.5 47.6 C77.2 44.6 66.4 38.2 60 30.5 Z" fill="#0F766E"/>
+    </symbol>
+  </svg>
+
   <!-- ===================== LOGIN SCREEN ===================== -->
   <section id="viewLogin" class="login-shell">
     <div class="login-card">
-      <div class="brand-mark">
-        <div class="brand-icon">PES<br>26</div>
+      <div class="brand-mark" style="align-items:flex-start;">
+        <svg class="brand-logo-login" role="img" aria-label="Logo SEBALAI PES"><use href="#iconSebalaiPes"/></svg>
         <div class="brand-title">
-          <h1>Rekon Lapangan PES SE2026</h1>
-          <p>BPS Kota Pangkalpinang (1971)</p>
+          <h1 style="font-size:21px; letter-spacing:0.01em; color:var(--navy);">SEBALAI PES</h1>
+          <p class="brand-acro">Sistem Bantu Lapangan &amp; Integrasi Rekonsiliasi PES SE2026 Pangkal Pinang</p>
+          <span class="brand-bps">BPS Kota Pangkalpinang (1971)</span>
         </div>
       </div>
 
@@ -589,9 +650,12 @@
   <section id="viewApp" class="hidden">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="topbar-user">
-          <div id="topName" class="topbar-title">-</div>
-          <div id="topSub" class="topbar-sub">-</div>
+        <div class="topbar-brand-wrap">
+          <svg class="brand-logo-top" role="img" aria-label="Logo SEBALAI PES"><use href="#iconSebalaiPes"/></svg>
+          <div class="topbar-user">
+            <div id="topName" class="topbar-title">-</div>
+            <div id="topSub" class="topbar-sub">-</div>
+          </div>
         </div>
         <div class="topbar-actions">
           <button class="btn-top" onclick="refreshCurrentView()">Segarkan</button>
@@ -935,7 +999,17 @@ function discardLocalDraft() {
   showToast('Draft lokal dibuang, data dimuat dari Google Sheets.', 'success');
 }
 
-function onTextDraftInput_() {
+function onTextDraftInput_(el) {
+  if (el && el.classList) el.classList.remove('input-invalid');
+  var errBox = document.getElementById('blok5Err');
+  if (errBox && !errBox.classList.contains('hidden')) {
+    var n = document.getElementById('inpB5Nama');
+    var h = document.getElementById('inpB5Hp');
+    var t = document.getElementById('inpB5Tgl');
+    if (n && n.value.trim() && h && h.value.trim() && t && t.value.trim()) {
+      errBox.classList.add('hidden');
+    }
+  }
   syncDraftTextInputs_();
   persistCurrentDraft_();
 }
@@ -1032,7 +1106,7 @@ function enterApp() {
   document.getElementById('viewLogin').classList.add('hidden');
   document.getElementById('viewApp').classList.remove('hidden');
   document.getElementById('topName').textContent = STATE.user.nama_petugas;
-  document.getElementById('topSub').textContent = STATE.user.kelompok + ' • ' + STATE.user.wilayah_kecamatan;
+  document.getElementById('topSub').textContent = 'SEBALAI PES • ' + STATE.user.kelompok + ' • ' + STATE.user.wilayah_kecamatan;
 
   if (STATE.user.role === 'admin') {
     loadAdminDashboard();
@@ -1555,7 +1629,7 @@ function runAdminExport(mode, overridePetugas) {
         });
 
         var zipBytes = buildZipUint8_(zipEntries);
-        var zipName = 'Hasil_Rekon_PES_1971_Terpilah_Per_Petugas_' + doneTag + '_' + stamp + '.zip';
+        var zipName = 'SEBALAI_PES_1971_Terpilah_Per_Petugas_' + doneTag + '_' + stamp + '.zip';
         downloadBlob_(new Blob([zipBytes], { type: 'application/zip' }), zipName);
 
         if (statusEl) {
@@ -1603,7 +1677,7 @@ function runAdminExport(mode, overridePetugas) {
       }
 
       var builtOne = buildAdminWorkbook_(fltPet, rlkHeaders, rlkRows, rluHeaders, rluRows);
-      var fname = 'Hasil_Rekon_PES_1971_' + scopeTag + '_' + doneTag + '_' + stamp + '.xlsx';
+      var fname = 'SEBALAI_PES_1971_' + scopeTag + '_' + doneTag + '_' + stamp + '.xlsx';
       XLSX.writeFile(builtOne.wb, fname);
 
       if (statusEl) {
@@ -2278,7 +2352,7 @@ function renderKKCard_(u, noUrut, showWilayah) {
       '<span class="badge badge-type-kk">KK / RLK-RLAK</span>' +
       statusBadge('RLK: ' + k.statusRlk, k.statusRlk) +
       '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon)</span>' +
-      (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+      (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '') +
       (u._distMeM !== null ? '<span class="badge badge-slate">~' + formatDist_(u._distMeM) + '</span>' : '') +
       (u._hasDraft ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
     '</div>' +
@@ -2289,7 +2363,7 @@ function renderKKCard_(u, noUrut, showWilayah) {
     '<div class="rec-actions">' +
       (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">' + mapsLabel + '</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
       '<button class="btn btn-sm btn-verif ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
-        (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+        (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi') +
       '</button>' +
     '</div>' +
   '</div>';
@@ -2317,7 +2391,7 @@ function renderRLUCard_(u, noUrut, showWilayah) {
     '<div class="rec-badges">' +
       '<span class="badge badge-type-rlu">USAHA / RLU</span>' +
       statusBadge('RLU: ' + r.statusRlu, r.statusRlu) +
-      (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+      (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '') +
       (u._distMeM !== null ? '<span class="badge badge-slate">~' + formatDist_(u._distMeM) + '</span>' : '') +
       (u._hasDraft ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
     '</div>' +
@@ -2329,7 +2403,7 @@ function renderRLUCard_(u, noUrut, showWilayah) {
     '<div class="rec-actions">' +
       (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">' + mapsLabel + '</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
       '<button class="btn btn-sm btn-verif ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
-        (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+        (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi') +
       '</button>' +
     '</div>' +
   '</div>';
@@ -2872,8 +2946,11 @@ function renderGpsTaggingSection(d) {
   return '<div class="gps-box">' +
     '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">' +
       '<div>' +
-        '<div style="font-size:13.5px; font-weight:800; color:var(--emerald);">Tagging Koordinat Lokasi Lapangan (GPS)</div>' +
-        '<div style="font-size:12px; color:var(--text-muted);">Rekam Latitude, Longitude, Akurasi (meter), &amp; Waktu Tagging saat berada di lokasi.</div>' +
+        '<div style="font-size:13.5px; font-weight:800; color:var(--emerald); display:flex; align-items:center; flex-wrap:wrap; gap:6px;">' +
+          '<span>Tagging Koordinat Lokasi Lapangan (GPS)</span>' +
+          '<span class="badge badge-slate">Opsional / Tidak Wajib</span>' +
+        '</div>' +
+        '<div style="font-size:12px; color:var(--text-muted);">Tidak wajib diisi — gunakan jika perlu merekam titik lokasi saat berada di lapangan.</div>' +
       '</div>' +
       (fasihMapsUrl ? '<a class="btn btn-sm btn-outline" href="' + fasihMapsUrl + '" target="_blank" rel="noopener">Lihat Titik FASIH</a>' : '') +
     '</div>' +
@@ -2894,7 +2971,7 @@ function renderGpsTaggingSection(d) {
       '</div>' +
       '<div style="margin-top:8px; font-size:12px; color:var(--text-muted);">Waktu Tagging: <strong class="mono">' + esc(d.tagWaktu || '-') + '</strong></div>' +
       distNote
-    ) : '<div style="margin-top:8px; font-size:12px; color:var(--amber); font-weight:600;">Belum ada tagging koordinat GPS pada unit ini.</div>') +
+    ) : '<div style="margin-top:8px; font-size:12px; color:var(--text-muted); font-weight:600;">Belum ada tagging koordinat GPS (opsional — boleh dikosongkan).</div>') +
 
     '<details style="margin-top:10px; font-size:12px; color:var(--text-muted);">' +
       '<summary style="cursor:pointer; font-weight:700;">Input koordinat manual (cadangan jika GPS browser diblokir)</summary>' +
@@ -2971,19 +3048,29 @@ function applyManualCoords() {
 }
 
 function renderBlok56Section(d) {
-  return '<div class="q-section">' +
-    '<div class="q-sec-head"><h3 class="q-sec-title">Blok V (Responden) &amp; Blok VI (Catatan)</h3></div>' +
+  return '<div id="blok5Section" class="q-section">' +
+    '<div class="q-sec-head">' +
+      '<h3 class="q-sec-title">Blok V (Pemberi Informasi) &amp; Blok VI (Catatan)</h3>' +
+      '<span class="badge badge-rose">Pemberi Informasi Wajib Diisi</span>' +
+    '</div>' +
+    '<div id="blok5Err" class="alert-box alert-error hidden"></div>' +
     '<div class="two-col" style="margin-bottom:10px;">' +
-      '<div><label class="field-label" for="inpB5Nama">Nama Responden</label><input id="inpB5Nama" class="input" oninput="onTextDraftInput_()" value="' + esc(d.b5Nama || '') + '" placeholder="Nama pemberi jawaban" /></div>' +
-      '<div><label class="field-label" for="inpB5Hp">No HP / Telepon Responden</label><input id="inpB5Hp" class="input mono" type="tel" oninput="onTextDraftInput_()" value="' + esc(d.b5Hp || '') + '" placeholder="08..." /></div>' +
+      '<div>' +
+        '<label class="field-label" for="inpB5Nama">Nama Pemberi Informasi <span class="req-star">*</span></label>' +
+        '<input id="inpB5Nama" class="input" required oninput="onTextDraftInput_(this)" value="' + esc(d.b5Nama || '') + '" placeholder="Wajib diisi — nama pemberi informasi" />' +
+      '</div>' +
+      '<div>' +
+        '<label class="field-label" for="inpB5Hp">No HP / Telepon Pemberi Informasi <span class="req-star">*</span></label>' +
+        '<input id="inpB5Hp" class="input mono" type="tel" required oninput="onTextDraftInput_(this)" value="' + esc(d.b5Hp || '') + '" placeholder="Wajib diisi — contoh: 0812..." />' +
+      '</div>' +
     '</div>' +
     '<div class="form-group">' +
-      '<label class="field-label" for="inpB5Tgl">Tanggal Pelaksanaan</label>' +
-      '<input id="inpB5Tgl" class="input" type="date" onchange="onTextDraftInput_()" value="' + esc(d.b5Tgl || todayIso_()) + '" style="max-width:220px;" />' +
+      '<label class="field-label" for="inpB5Tgl">Tanggal Pelaksanaan <span class="req-star">*</span></label>' +
+      '<input id="inpB5Tgl" class="input" type="date" required onchange="onTextDraftInput_(this)" value="' + esc(d.b5Tgl || todayIso_()) + '" style="max-width:220px;" />' +
     '</div>' +
     '<div class="form-group" style="margin-bottom:0;">' +
-      '<label class="field-label" for="inpB6Cat">Catatan Verifikasi Lapangan (Blok VI)</label>' +
-      '<textarea id="inpB6Cat" class="textarea" oninput="onTextDraftInput_()" placeholder="Tulis keterangan tambahan (pindah/tutup, perubahan nama usaha/KK, dsb.)">' + esc(d.b6Catatan || '') + '</textarea>' +
+      '<label class="field-label" for="inpB6Cat">Catatan Verifikasi Lapangan (Blok VI — Opsional)</label>' +
+      '<textarea id="inpB6Cat" class="textarea" oninput="onTextDraftInput_(this)" placeholder="Tulis keterangan tambahan (pindah/tutup, perubahan nama usaha/KK, dsb.)">' + esc(d.b6Catatan || '') + '</textarea>' +
     '</div>' +
   '</div>';
 }
@@ -3007,7 +3094,7 @@ function revertToBelum(clearAll) {
   if (!STATE.draft) return;
   var msg = clearAll
     ? 'Reset total data ini? Semua jawaban kuesioner, responden, catatan, dan GPS tagging akan dikosongkan dan status kembali menjadi "Belum".'
-    : 'Ubah status data ini kembali menjadi "Belum Verifikasi"? (Isian kuesioner & GPS tetap tersimpan sebagai draft.)';
+    : 'Ubah status data ini kembali menjadi "Belum Verifikasi"? (Isian kuesioner & pemberi informasi tetap tersimpan sebagai draft.)';
   if (!confirm(msg)) return;
 
   if (clearAll) {
@@ -3035,10 +3122,57 @@ function revertToBelum(clearAll) {
   saveCurrentModal(true);
 }
 
+function validateRequiredPemberiInfo_() {
+  var missing = [];
+  var firstInvalidEl = null;
+  var checks = [
+    { id: 'inpB5Nama', val: String(STATE.draft.b5Nama || '').trim(), label: 'Nama Pemberi Informasi' },
+    { id: 'inpB5Hp', val: String(STATE.draft.b5Hp || '').trim(), label: 'No HP / Telepon' },
+    { id: 'inpB5Tgl', val: String(STATE.draft.b5Tgl || '').trim(), label: 'Tanggal Pelaksanaan' }
+  ];
+
+  checks.forEach(function(c) {
+    var el = document.getElementById(c.id);
+    if (!c.val) {
+      missing.push(c.label);
+      if (el) {
+        el.classList.add('input-invalid');
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+    } else if (el) {
+      el.classList.remove('input-invalid');
+    }
+  });
+
+  var errBox = document.getElementById('blok5Err');
+  if (missing.length) {
+    var msg = 'Wajib diisi sebelum menyimpan Selesai: ' + missing.join(', ') + '.';
+    if (errBox) {
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+    var sec = document.getElementById('blok5Section');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (firstInvalidEl && firstInvalidEl.focus) {
+      setTimeout(function() { firstInvalidEl.focus(); }, 250);
+    }
+    showToast(msg, 'error');
+    return false;
+  }
+  if (errBox) errBox.classList.add('hidden');
+  return true;
+}
+
 function saveCurrentModal(skipSyncInputs) {
   if (!STATE.draft) return;
   if (!skipSyncInputs) syncDraftTextInputs_();
   var statusRekon = document.getElementById('modalStatusRekon').value;
+
+  // Validasi wajib Blok V (Nama, No HP, Tanggal Pelaksanaan) saat simpan Selesai; Tagging GPS tidak wajib
+  if (statusRekon === 'Selesai' && !validateRequiredPemberiInfo_()) {
+    return;
+  }
+
   var btn = document.getElementById('btnSaveVerif');
   btn.disabled = true;
   btn.textContent = 'Menyimpan ke Sheets...';
@@ -3080,7 +3214,7 @@ function saveCurrentModal(skipSyncInputs) {
         }
         closeVerifModal();
         renderOfficerWorkspace();
-        showToast(statusRekon === 'Belum' ? 'Status Keluarga dikembalikan ke Belum Verifikasi.' : 'Data Keluarga & GPS berhasil disimpan!', 'success');
+        showToast(statusRekon === 'Belum' ? 'Status Keluarga dikembalikan ke Belum Verifikasi.' : 'Data Keluarga berhasil disimpan!', 'success');
       })
       .catch(function(err) {
         btn.disabled = false;
@@ -3123,7 +3257,7 @@ function saveCurrentModal(skipSyncInputs) {
         }
         closeVerifModal();
         renderOfficerWorkspace();
-        showToast(statusRekon === 'Belum' ? 'Status Usaha dikembalikan ke Belum Verifikasi.' : 'Data Usaha & GPS berhasil disimpan!', 'success');
+        showToast(statusRekon === 'Belum' ? 'Status Usaha dikembalikan ke Belum Verifikasi.' : 'Data Usaha berhasil disimpan!', 'success');
       })
       .catch(function(err) {
         btn.disabled = false;
