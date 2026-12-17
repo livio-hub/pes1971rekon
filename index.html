@@ -256,10 +256,51 @@
       background: var(--navy); color: #fff; border-color: var(--navy);
     }
     .filter-row { display: grid; grid-template-columns: 1fr 160px 160px; gap: 7px; }
+    .filter-row-4 { display: grid; grid-template-columns: 1.25fr 145px 145px 175px; gap: 7px; }
+    @media (max-width: 780px) {
+      .filter-row-4 { grid-template-columns: 1fr 1fr; }
+      .filter-row-4 > input { grid-column: 1 / -1; }
+    }
     @media (max-width: 680px) {
       .filter-row { grid-template-columns: 1fr 1fr; }
       .filter-row > input { grid-column: 1 / -1; }
     }
+    @media (max-width: 440px) {
+      .tab-btn { font-size: 11.5px; padding: 5px 5px; }
+    }
+
+    /* Spatial Cluster Route Bar */
+    .gps-route-bar {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px;
+      font-size: 12px; color: var(--text-muted);
+    }
+    .gps-route-info { font-weight: 600; line-height: 1.35; }
+    .gps-route-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Cluster Group Divider */
+    .cluster-divider {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      background: linear-gradient(90deg, #fff1e6 0%, #fff8f2 100%);
+      border: 1px solid #f0cfb3; border-left: 4px solid var(--navy);
+      border-radius: 10px; padding: 7px 11px; margin-top: 6px;
+    }
+    .cluster-divider:first-child { margin-top: 0; }
+    .cluster-divider.no-coord {
+      background: #f5efe9; border-color: #dfd2c6; border-left-color: #8c7666;
+    }
+    .cluster-title {
+      font-size: 12.5px; font-weight: 800; color: var(--navy);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .cluster-divider.no-coord .cluster-title { color: #5f4b3e; }
+    .cluster-meta { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .cluster-map-btn {
+      font-size: 11.5px; font-weight: 700; color: var(--navy);
+      background: #fff; border: 1px solid #e7be9a; border-radius: 7px;
+      padding: 4px 9px; text-decoration: none; white-space: nowrap;
+    }
+    .cluster-map-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     /* List Meta & Pagination */
     .list-meta-bar {
@@ -309,10 +350,15 @@
     .card-list { display: flex; flex-direction: column; gap: 8px; }
     .rec-card {
       background: var(--surface); border: 1px solid var(--border);
+      border-left: 3.5px solid var(--border-strong);
       border-radius: var(--radius); padding: 11px 12px;
       box-shadow: var(--shadow-sm); transition: border-color 0.15s ease;
     }
-    .rec-card.done { background: #fbfefd; border-color: #b7e4d5; }
+    .rec-card.kind-kk { border-left-color: #d96b27; }
+    .rec-card.kind-rlu { border-left-color: #0f766e; }
+    .rec-card.done { background: #fbfefd; border-color: #b7e4d5; border-left-color: var(--emerald); }
+    .badge-type-kk { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .badge-type-rlu { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
     .rec-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
     .rec-name { font-size: 14px; font-weight: 800; color: var(--text); margin: 0; line-height: 1.3; }
     .rec-num {
@@ -568,8 +614,8 @@
         <div class="toolbar" style="margin-bottom:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div>
-              <div style="font-size:13.5px; font-weight:800; color:var(--navy);">Export Hasil Verifikasi (Siap Input Data Entri)</div>
-              <div style="font-size:12px; color:var(--text-muted);">Unduh hasil RLK-RLAK, RLU, GPS Tagging, &amp; Rekap Progres langsung ke Excel (.xlsx) atau CSV.</div>
+              <div style="font-size:13.5px; font-weight:800; color:var(--navy);">Export Hasil Verifikasi (Dipisah RLK, RLAK &amp; RLU — Bisa Langsung Terpilah per Petugas)</div>
+              <div style="font-size:12px; color:var(--text-muted);">Unduh Excel 5 Sheet (gabungan / per petugas), <strong>Paket ZIP Terpilah per Petugas</strong> (1 file Excel per petugas), atau CSV terpisah.</div>
             </div>
             <div id="exportStatusTxt" style="font-size:12px; font-weight:700; color:var(--emerald);"></div>
           </div>
@@ -581,10 +627,12 @@
               <option value="DONE">Hanya Selesai Diverifikasi</option>
               <option value="ALL">Semua Data (Selesai + Belum)</option>
             </select>
-            <button id="btnExpXlsx" type="button" class="btn btn-success" onclick="runAdminExport('xlsx')">Export Excel (.xlsx)</button>
+            <button id="btnExpXlsx" type="button" class="btn btn-success" onclick="runAdminExport('xlsx')">Export Excel (5 Sheet)</button>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button id="btnExpCsvRlk" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlk')">Unduh CSV RLK-RLAK</button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button id="btnExpZipPerPet" type="button" class="btn btn-sm btn-primary" onclick="runAdminExport('zip_per_petugas')">Export Terpilah per Petugas (.zip)</button>
+            <button id="btnExpCsvRlk" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlk')">Unduh CSV RLK</button>
+            <button id="btnExpCsvRlak" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlak')">Unduh CSV RLAK</button>
             <button id="btnExpCsvRlu" type="button" class="btn btn-sm btn-outline" onclick="runAdminExport('csv_rlu')">Unduh CSV RLU</button>
           </div>
         </div>
@@ -619,11 +667,12 @@
 
         <div class="toolbar">
           <div class="tab-row">
-            <button id="tabBtnKK" class="tab-btn active" onclick="setWorkTab('kk')">Keluarga &amp; AK (RLK/RLAK)</button>
+            <button id="tabBtnAll" class="tab-btn active" onclick="setWorkTab('all')">Semua (KK + Usaha)</button>
+            <button id="tabBtnKK" class="tab-btn" onclick="setWorkTab('kk')">Keluarga (KK)</button>
             <button id="tabBtnRLU" class="tab-btn" onclick="setWorkTab('rlu')">Usaha (RLU)</button>
           </div>
-          <div class="filter-row">
-            <input id="fltSearch" class="input" type="search" placeholder="Cari nama KK / AK / Usaha / Alamat / NIK..." oninput="resetPageAndRender()" />
+          <div class="filter-row-4">
+            <input id="fltSearch" class="input" type="search" placeholder="Cari nama KK / AK / Usaha / Alamat / Pemilik / NIK..." oninput="resetPageAndRender()" />
             <select id="fltDone" class="select" onchange="resetPageAndRender()">
               <option value="ALL">Semua Progres</option>
               <option value="Belum">Belum Selesai</option>
@@ -637,6 +686,18 @@
               <option value="Hanya ada di PES">Hanya di PES</option>
               <option value="Hanya ada di SE">Hanya di SE</option>
             </select>
+            <select id="fltSort" class="select" onchange="setSortMode(this.value)">
+              <option value="cluster">Klaster Koordinat (Terdekat)</option>
+              <option value="belum">Belum Selesai Dulu (Klaster)</option>
+              <option value="nama">Urut Nama (A–Z)</option>
+            </select>
+          </div>
+          <div class="gps-route-bar">
+            <div id="gpsRouteInfo" class="gps-route-info">Daftar KK &amp; Usaha disatukan dan dikelompokkan berdasarkan kedekatan koordinat dalam setiap SLS.</div>
+            <div class="gps-route-actions">
+              <button id="btnSortMyGps" type="button" class="btn btn-sm btn-outline" onclick="locateAndSortFromMe()">Urutkan dari Lokasi Saya</button>
+              <button id="btnResetMyGps" type="button" class="btn btn-sm btn-ghost hidden" onclick="resetMyGpsSort()">Reset GPS</button>
+            </div>
           </div>
         </div>
 
@@ -758,7 +819,9 @@ var STATE = {
   kkList: [],
   rluList: [],
   selectedSls: 'ALL',
-  workTab: 'kk',
+  workTab: 'all', // 'all' | 'kk' | 'rlu'
+  sortMode: 'cluster', // 'cluster' | 'belum' | 'nama'
+  myGpsPos: null, // { lat, lng, acc, at }
   currentPage: 1,
   perPage: Number(localStorage.getItem('rekon_pes_perpage') || 10),
   // Admin data
@@ -850,11 +913,8 @@ function updateLocalDraftsBanner_() {
 }
 
 function showOnlyLocalDrafts() {
-  var kkDrafts = STATE.kkList.filter(function(k){ return hasLocalDraft_('kk', k.kkGroupId); }).length;
-  var rluDrafts = STATE.rluList.filter(function(r){ return hasLocalDraft_('rlu', r.rowId); }).length;
   if (STATE.slsList.length > 1) STATE.selectedSls = 'ALL';
-  if (STATE.workTab === 'kk' && kkDrafts === 0 && rluDrafts > 0) STATE.workTab = 'rlu';
-  else if (STATE.workTab === 'rlu' && rluDrafts === 0 && kkDrafts > 0) STATE.workTab = 'kk';
+  STATE.workTab = 'all';
   document.getElementById('fltDone').value = 'HAS_DRAFT';
   document.getElementById('fltStatus').value = 'ALL';
   document.getElementById('fltSearch').value = '';
@@ -1128,19 +1188,309 @@ function renderAdminDashboard() {
 }
 
 // ============================================================================
-// EXPORT HASIL VERIFIKASI ADMIN (EXCEL .XLSX 4 SHEET & CSV UTF-8 BOM)
+// EXPORT HASIL VERIFIKASI ADMIN (DIPISAH RLK, RLAK & RLU — EXCEL 5 SHEET / CSV)
 // ============================================================================
-function runAdminExport(mode) {
+function buildSplitRlkRlak_(headers, rows) {
+  var hIdx = {};
+  (headers || []).forEach(function(h, idx) { hIdx[String(h)] = idx; });
+
+  var pickCols = function(row, colNames) {
+    var out = colNames.map(function(c) {
+      var idx = hIdx[c];
+      return (idx !== undefined && idx !== -1) ? (row[idx] !== undefined ? row[idx] : '') : '';
+    });
+    var lat = (hIdx.Tag_Latitude !== undefined) ? row[hIdx.Tag_Latitude] : '';
+    var lng = (hIdx.Tag_Longitude !== undefined) ? row[hIdx.Tag_Longitude] : '';
+    var mapsLink = (lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '';
+    // Sisipkan Link_Maps_Tagging tepat sebelum Status_Rekon (3 kolom terakhir)
+    out.splice(out.length - 3, 0, mapsLink);
+    return out;
+  };
+
+  var rlkBaseCols = [
+    'RowID', 'KK_GroupID', 'IDSLS', 'Kecamatan', 'Desa', 'SLS', 'SubSLS',
+    'Nama_KK_SE', 'Alamat_SE', 'Nama_KK_PES', 'Alamat_PES', 'Status_RLK',
+    'PML_PES', 'PPL_PES', 'Petugas_Rekon', 'Kode_FASIH', 'Lat_FASIH', 'Lng_FASIH', 'Sumber_Koordinat',
+    'RLK_B2_R7', 'RLK_B3_R7', 'RLK_B3_R8', 'RLK_B3_R9', 'RLK_B3_R10',
+    'RLK_B4_R7', 'RLK_B4_R8', 'RLK_B4_R9', 'RLK_B4_R10b',
+    'B5_Nama_Responden', 'B5_No_HP', 'B5_Tgl_Pelaksanaan', 'B6_Catatan',
+    'Tag_Latitude', 'Tag_Longitude', 'Tag_Akurasi_m', 'Tag_Waktu',
+    'Status_Rekon', 'Updated_By', 'Updated_At'
+  ];
+  var rlkHeadersOut = rlkBaseCols.slice(0, rlkBaseCols.length - 3)
+    .concat(['Link_Maps_Tagging'])
+    .concat(rlkBaseCols.slice(rlkBaseCols.length - 3));
+
+  var rlakBaseCols = [
+    'RowID', 'KK_GroupID', 'IDSLS', 'Kecamatan', 'Desa', 'SLS', 'SubSLS',
+    'Nama_KK_SE', 'Alamat_SE', 'Nama_KK_PES', 'Alamat_PES',
+    'Nama_AK_SE', 'Nama_AK_PES', 'Status_RLAK',
+    'PML_PES', 'PPL_PES', 'Petugas_Rekon', 'Kode_FASIH', 'Lat_FASIH', 'Lng_FASIH', 'Sumber_Koordinat',
+    'RLAK_B2_R8', 'RLAK_B3_R8', 'RLAK_B3_R9', 'RLAK_B3_R10',
+    'RLAK_B4_R8', 'RLAK_B4_R9', 'RLAK_B4_R10b',
+    'B5_Nama_Responden', 'B5_No_HP', 'B5_Tgl_Pelaksanaan', 'B6_Catatan',
+    'Tag_Latitude', 'Tag_Longitude', 'Tag_Akurasi_m', 'Tag_Waktu',
+    'Status_Rekon', 'Updated_By', 'Updated_At'
+  ];
+  var rlakHeadersOut = rlakBaseCols.slice(0, rlakBaseCols.length - 3)
+    .concat(['Link_Maps_Tagging'])
+    .concat(rlakBaseCols.slice(rlakBaseCols.length - 3));
+
+  var iGid = hIdx.KK_GroupID;
+  var iUnik = hIdx.Penanda_KK_Unik;
+  var iStRlk = hIdx.Status_RLK;
+  var iStRlak = hIdx.Status_RLAK;
+
+  // RLK: 1 baris per KK unik yang perlu verifikasi RLK (Status_RLK != Match & tidak kosong)
+  var rlkByGid = {};
+  var rlkOrder = [];
+  var rlakOutRows = [];
+
+  (rows || []).forEach(function(row) {
+    var stRlk = iStRlk !== undefined ? String(row[iStRlk] || '').trim() : '';
+    var stRlak = iStRlak !== undefined ? String(row[iStRlak] || '').trim() : '';
+    var gid = iGid !== undefined ? String(row[iGid] || '').trim() : '';
+    var isUnik = iUnik !== undefined && String(row[iUnik] || '').trim() === '1';
+
+    if (stRlk && stRlk !== 'Match') {
+      var key = gid || String(row[0] || '');
+      if (!rlkByGid[key]) {
+        rlkByGid[key] = row;
+        rlkOrder.push(key);
+      } else if (isUnik) {
+        rlkByGid[key] = row;
+      }
+    }
+
+    if (stRlak && stRlak !== 'Match') {
+      rlakOutRows.push(pickCols(row, rlakBaseCols));
+    }
+  });
+
+  var rlkOutRows = rlkOrder.map(function(key) {
+    return pickCols(rlkByGid[key], rlkBaseCols);
+  });
+
+  return {
+    rlkHeaders: rlkHeadersOut,
+    rlkRows: rlkOutRows,
+    rlakHeaders: rlakHeadersOut,
+    rlakRows: rlakOutRows
+  };
+}
+
+function buildRluExport_(headers, rows) {
+  var hList = (headers || []).slice();
+  var iLat = hList.indexOf('Tag_Latitude');
+  var iLng = hList.indexOf('Tag_Longitude');
+  var outHeaders = hList.concat(['Link_Maps_Tagging']);
+  var outRows = (rows || []).map(function(row) {
+    var lat = iLat !== -1 ? row[iLat] : '';
+    var lng = iLng !== -1 ? row[iLng] : '';
+    return row.concat([(lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '']);
+  });
+  return { headers: outHeaders, rows: outRows };
+}
+
+function sanitizeFilePart_(str) {
+  return String(str || 'Data')
+    .replace(/[()]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'Data';
+}
+
+function sortExportRows_(headers, rows) {
+  var iPet = headers.indexOf('Petugas_Rekon');
+  var iSls = headers.indexOf('IDSLS');
+  var iRow = headers.indexOf('RowID');
+  return rows.slice().sort(function(a, b) {
+    if (iPet !== -1 && a[iPet] !== b[iPet]) return String(a[iPet] || '').localeCompare(String(b[iPet] || ''));
+    if (iSls !== -1 && a[iSls] !== b[iSls]) return String(a[iSls] || '').localeCompare(String(b[iSls] || ''));
+    if (iRow !== -1 && a[iRow] !== b[iRow]) return String(a[iRow] || '').localeCompare(String(b[iRow] || ''));
+    return 0;
+  });
+}
+
+function buildAdminWorkbook_(petFilter, rlkHeaders, rlkRows, rluHeaders, rluRows) {
+  var wb = XLSX.utils.book_new();
+  var split = buildSplitRlkRlak_(rlkHeaders || [], rlkRows || []);
+  var rluExp = buildRluExport_(rluHeaders || [], rluRows || []);
+
+  var rlkSorted = sortExportRows_(split.rlkHeaders, split.rlkRows);
+  var rlakSorted = sortExportRows_(split.rlakHeaders, split.rlakRows);
+  var rluSorted = sortExportRows_(rluExp.headers, rluExp.rows);
+
+  var petList = (STATE.adminData && STATE.adminData.petugasSummary) ? STATE.adminData.petugasSummary : [];
+  var slsList = (STATE.adminData && STATE.adminData.slsSummary) ? STATE.adminData.slsSummary : [];
+  if (petFilter && petFilter !== 'ALL') {
+    petList = petList.filter(function(p) { return p.nama_petugas === petFilter; });
+    slsList = slsList.filter(function(s) { return s.Petugas_Rekon === petFilter; });
+  }
+
+  // Sheet 1: Rekap Petugas
+  var petAoa = [['Petugas Rekon', 'Username', 'Kelompok', 'Wilayah', 'Jml SLS', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Total Selesai', 'Total Unit', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
+  petList.forEach(function(p) {
+    var tot = p.kkTotal + p.rluTotal;
+    var dn = p.kkDone + p.rluDone;
+    var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
+    petAoa.push([p.nama_petugas, p.username, p.kelompok, p.wilayah_kecamatan, p.jmlSls, p.kkDone, p.kkTotal, p.rluDone, p.rluTotal, dn, tot, pct, p.kkGps + p.rluGps, p.lastUpdate || '']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petAoa), 'Rekap Petugas');
+
+  // Sheet 2: Rekap SLS
+  var slsAoa = [['IDSLS', 'Kecamatan', 'Kelurahan', 'SLS', 'SubSLS', 'Petugas Rekon', 'PPL PES', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
+  slsList.forEach(function(s) {
+    var tot = s.kkTotal + s.rluTotal;
+    var dn = s.kkDone + s.rluDone;
+    var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
+    slsAoa.push([String(s.IDSLS), s.Kecamatan, s.Desa, s.SLS, String(s.SubSLS), s.Petugas_Rekon, s.PPL_PES, s.kkDone, s.kkTotal, s.rluDone, s.rluTotal, pct, s.kkGps + s.rluGps, s.lastUpdate || '']);
+  });
+  XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(slsAoa, [0, 4]), 'Rekap SLS');
+
+  // Sheet 3: Hasil RLK (terpisah)
+  XLSX.utils.book_append_sheet(wb, aoaToTextSheet_([split.rlkHeaders].concat(rlkSorted), null), 'Hasil RLK');
+
+  // Sheet 4: Hasil RLAK (terpisah)
+  XLSX.utils.book_append_sheet(wb, aoaToTextSheet_([split.rlakHeaders].concat(rlakSorted), null), 'Hasil RLAK');
+
+  // Sheet 5: Hasil RLU (terpisah)
+  XLSX.utils.book_append_sheet(wb, aoaToTextSheet_([rluExp.headers].concat(rluSorted), null), 'Hasil RLU');
+
+  return {
+    wb: wb,
+    counts: { rlk: rlkSorted.length, rlak: rlakSorted.length, rlu: rluSorted.length }
+  };
+}
+
+// Pure-JS PKZIP (Store mode) untuk membungkus file Excel per petugas ke 1 arsip .zip
+var CRC32_TABLE_ = null;
+function crc32Bytes_(bytes) {
+  if (!CRC32_TABLE_) {
+    CRC32_TABLE_ = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC32_TABLE_[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) {
+    crc = CRC32_TABLE_[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipUint8_(entries) {
+  var enc = new TextEncoder();
+  var now = new Date();
+  var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+  var localParts = [];
+  var centralParts = [];
+  var offset = 0;
+
+  entries.forEach(function(ent) {
+    var nameBytes = enc.encode(ent.name);
+    var data = ent.data instanceof Uint8Array ? ent.data : new Uint8Array(ent.data);
+    var crc = crc32Bytes_(data);
+    var size = data.length;
+
+    // Local File Header (30 bytes + name)
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);      // version needed
+    lv.setUint16(6, 0x0800, true);  // UTF-8 filename flag
+    lv.setUint16(8, 0, true);       // compression: 0 (store)
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+
+    localParts.push(lh, data);
+
+    // Central Directory Header (46 bytes + name)
+    var ch = new Uint8Array(46 + nameBytes.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);      // version made by
+    cv.setUint16(6, 20, true);      // version needed
+    cv.setUint16(8, 0x0800, true);  // UTF-8 flag
+    cv.setUint16(10, 0, true);      // store
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+
+    centralParts.push(ch);
+    offset += lh.length + size;
+  });
+
+  var cdSize = centralParts.reduce(function(s, p) { return s + p.length; }, 0);
+  var eocd = new Uint8Array(22);
+  var ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  var totalLen = offset + cdSize + 22;
+  var out = new Uint8Array(totalLen);
+  var pos = 0;
+  localParts.forEach(function(p) { out.set(p, pos); pos += p.length; });
+  centralParts.forEach(function(p) { out.set(p, pos); pos += p.length; });
+  out.set(eocd, pos);
+  return out;
+}
+
+function downloadBlob_(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+}
+
+function exportSinglePetugas(petugasName) {
+  runAdminExport('xlsx', petugasName);
+}
+
+function runAdminExport(mode, overridePetugas) {
   if (!STATE.user || STATE.user.role !== 'admin') return;
-  var fltPet = document.getElementById('expPetugas').value || 'ALL';
+  var fltPet = (mode === 'zip_per_petugas')
+    ? 'ALL'
+    : (overridePetugas || document.getElementById('expPetugas').value || 'ALL');
   var onlyDone = document.getElementById('expOnlyDone').value === 'DONE';
   var statusEl = document.getElementById('exportStatusTxt');
-  var btns = ['btnExpXlsx', 'btnExpCsvRlk', 'btnExpCsvRlu'].map(function(id){ return document.getElementById(id); });
+  var btns = ['btnExpXlsx', 'btnExpZipPerPet', 'btnExpCsvRlk', 'btnExpCsvRlak', 'btnExpCsvRlu'].map(function(id){ return document.getElementById(id); });
 
   btns.forEach(function(b){ if (b) b.disabled = true; });
   if (statusEl) {
     statusEl.style.color = 'var(--navy)';
-    statusEl.textContent = 'Mengambil data terbaru dari Google Sheets...';
+    statusEl.textContent = mode === 'zip_per_petugas'
+      ? 'Menyiapkan paket Excel terpilah per petugas dari Google Sheets...'
+      : ('Mengambil data ' + (fltPet === 'ALL' ? 'semua petugas' : fltPet) + ' dari Google Sheets...');
   }
 
   callApi('getAdminExportData', { filter: { petugas: fltPet, onlyDone: onlyDone } })
@@ -1153,84 +1503,112 @@ function runAdminExport(mode) {
         return;
       }
 
+      var rlkHeaders = res.rlkHeaders || [];
       var rlkRows = res.rlkRows || [];
+      var rluHeaders = res.rluHeaders || [];
       var rluRows = res.rluRows || [];
       var stamp = nowLocalStr_().replace(/[-:]/g, '').replace(' ', '_').slice(0, 13);
-      var scopeTag = fltPet === 'ALL' ? 'Semua' : fltPet.replace(/[^a-zA-Z0-9]+/g, '_');
+      var scopeTag = fltPet === 'ALL' ? 'Semua' : sanitizeFilePart_(fltPet);
       var doneTag = onlyDone ? 'Selesai' : 'Lengkap';
 
+      // Mode Paket ZIP Terpilah per Petugas (1 file .xlsx per petugas + 1 rekap gabungan)
+      if (mode === 'zip_per_petugas') {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library Excel belum termuat. Muat ulang halaman lalu coba lagi.', 'error');
+          return;
+        }
+        var petNames = [];
+        ((STATE.adminData && STATE.adminData.petugasSummary) || []).forEach(function(p) {
+          if (p.nama_petugas && petNames.indexOf(p.nama_petugas) === -1) petNames.push(p.nama_petugas);
+        });
+        var iPetK = rlkHeaders.indexOf('Petugas_Rekon');
+        var iPetU = rluHeaders.indexOf('Petugas_Rekon');
+        rlkRows.forEach(function(r) {
+          var nm = iPetK !== -1 ? String(r[iPetK] || '').trim() : '';
+          if (nm && petNames.indexOf(nm) === -1) petNames.push(nm);
+        });
+        rluRows.forEach(function(r) {
+          var nm = iPetU !== -1 ? String(r[iPetU] || '').trim() : '';
+          if (nm && petNames.indexOf(nm) === -1) petNames.push(nm);
+        });
+
+        var zipEntries = [];
+        // 00: Rekap Gabungan Semua Petugas (5 Sheet)
+        var allBuilt = buildAdminWorkbook_('ALL', rlkHeaders, rlkRows, rluHeaders, rluRows);
+        var allBytes = new Uint8Array(XLSX.write(allBuilt.wb, { bookType: 'xlsx', type: 'array' }));
+        zipEntries.push({
+          name: '00_GABUNGAN_Semua_Petugas_' + doneTag + '_' + stamp + '.xlsx',
+          data: allBytes
+        });
+
+        // 01..N: File Excel terpilah masing-masing petugas (5 Sheet: Rekap Petugas, Rekap SLS, Hasil RLK, Hasil RLAK, Hasil RLU)
+        petNames.forEach(function(petName, idx) {
+          var subRlk = rlkRows.filter(function(r) { return iPetK !== -1 && r[iPetK] === petName; });
+          var subRlu = rluRows.filter(function(r) { return iPetU !== -1 && r[iPetU] === petName; });
+          var built = buildAdminWorkbook_(petName, rlkHeaders, subRlk, rluHeaders, subRlu);
+          var bytes = new Uint8Array(XLSX.write(built.wb, { bookType: 'xlsx', type: 'array' }));
+          var num = String(idx + 1).padStart(2, '0');
+          zipEntries.push({
+            name: num + '_' + sanitizeFilePart_(petName) + '_' + doneTag + '_' + stamp + '.xlsx',
+            data: bytes
+          });
+        });
+
+        var zipBytes = buildZipUint8_(zipEntries);
+        var zipName = 'Hasil_Rekon_PES_1971_Terpilah_Per_Petugas_' + doneTag + '_' + stamp + '.zip';
+        downloadBlob_(new Blob([zipBytes], { type: 'application/zip' }), zipName);
+
+        if (statusEl) {
+          statusEl.style.color = 'var(--emerald)';
+          statusEl.textContent = '✓ Paket ZIP terunduh (' + petNames.length + ' file petugas + 1 gabungan)';
+        }
+        showToast('Paket ZIP terpilah ' + petNames.length + ' petugas berhasil diunduh!', 'success');
+        return;
+      }
+
+      var split = buildSplitRlkRlak_(rlkHeaders, rlkRows);
+      var rluExp = buildRluExport_(rluHeaders, rluRows);
+      var rlkSorted = sortExportRows_(split.rlkHeaders, split.rlkRows);
+      var rlakSorted = sortExportRows_(split.rlakHeaders, split.rlakRows);
+      var rluSorted = sortExportRows_(rluExp.headers, rluExp.rows);
+
       if (mode === 'csv_rlk') {
-        downloadCsv_(res.rlkHeaders, rlkRows, 'Hasil_RLK_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
-        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLK-RLAK terunduh (' + rlkRows.length + ' baris)'; }
-        showToast('CSV RLK-RLAK berhasil diunduh (' + rlkRows.length + ' baris).', 'success');
+        downloadCsv_(split.rlkHeaders, rlkSorted, 'Hasil_RLK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLK terunduh (' + rlkSorted.length + ' KK)'; }
+        showToast('CSV RLK berhasil diunduh (' + rlkSorted.length + ' KK).', 'success');
+        return;
+      }
+
+      if (mode === 'csv_rlak') {
+        downloadCsv_(split.rlakHeaders, rlakSorted, 'Hasil_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLAK terunduh (' + rlakSorted.length + ' AK)'; }
+        showToast('CSV RLAK berhasil diunduh (' + rlakSorted.length + ' AK).', 'success');
         return;
       }
 
       if (mode === 'csv_rlu') {
-        downloadCsv_(res.rluHeaders, rluRows, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
-        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLU terunduh (' + rluRows.length + ' baris)'; }
-        showToast('CSV RLU berhasil diunduh (' + rluRows.length + ' baris).', 'success');
+        downloadCsv_(rluExp.headers, rluSorted, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        if (statusEl) { statusEl.style.color = 'var(--emerald)'; statusEl.textContent = '✓ CSV RLU terunduh (' + rluSorted.length + ' usaha)'; }
+        showToast('CSV RLU berhasil diunduh (' + rluSorted.length + ' usaha).', 'success');
         return;
       }
 
-      // Mode XLSX (4 Sheet rapi siap data entri)
+      // Mode XLSX (5 Sheet terpisah siap data entri: Rekap Petugas, Rekap SLS, Hasil RLK, Hasil RLAK, Hasil RLU)
       if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat, mengunduh versi CSV sebagai cadangan...', 'error');
-        downloadCsv_(res.rlkHeaders, rlkRows, 'Hasil_RLK_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
-        downloadCsv_(res.rluHeaders, rluRows, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        showToast('Library Excel belum termuat, mengunduh 3 file CSV terpisah sebagai cadangan...', 'error');
+        downloadCsv_(split.rlkHeaders, rlkSorted, 'Hasil_RLK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        downloadCsv_(split.rlakHeaders, rlakSorted, 'Hasil_RLAK_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
+        downloadCsv_(rluExp.headers, rluSorted, 'Hasil_RLU_' + scopeTag + '_' + doneTag + '_' + stamp + '.csv');
         return;
       }
 
-      var wb = XLSX.utils.book_new();
-
-      // Sheet 1: Rekap Petugas
-      var petAoa = [['Petugas Rekon', 'Username', 'Kelompok', 'Wilayah', 'Jml SLS', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Total Selesai', 'Total Unit', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
-      (STATE.adminData.petugasSummary || []).forEach(function(p) {
-        var tot = p.kkTotal + p.rluTotal;
-        var dn = p.kkDone + p.rluDone;
-        var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
-        petAoa.push([p.nama_petugas, p.username, p.kelompok, p.wilayah_kecamatan, p.jmlSls, p.kkDone, p.kkTotal, p.rluDone, p.rluTotal, dn, tot, pct, p.kkGps + p.rluGps, p.lastUpdate || '']);
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petAoa), 'Rekap Petugas');
-
-      // Sheet 2: Rekap SLS
-      var slsAoa = [['IDSLS', 'Kecamatan', 'Kelurahan', 'SLS', 'SubSLS', 'Petugas Rekon', 'PPL PES', 'KK Selesai', 'KK Total', 'RLU Selesai', 'RLU Total', 'Progres (%)', 'GPS Ter-tag', 'Update Terakhir']];
-      (STATE.adminData.slsSummary || []).forEach(function(s) {
-        var tot = s.kkTotal + s.rluTotal;
-        var dn = s.kkDone + s.rluDone;
-        var pct = tot ? Number(((dn / tot) * 100).toFixed(1)) : 0;
-        slsAoa.push([String(s.IDSLS), s.Kecamatan, s.Desa, s.SLS, String(s.SubSLS), s.Petugas_Rekon, s.PPL_PES, s.kkDone, s.kkTotal, s.rluDone, s.rluTotal, pct, s.kkGps + s.rluGps, s.lastUpdate || '']);
-      });
-      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(slsAoa, [0, 4]), 'Rekap SLS');
-
-      // Sheet 3: Hasil RLK-RLAK (tambah kolom Link Google Maps Tagging)
-      var rlkH = res.rlkHeaders.concat(['Link_Maps_Tagging']);
-      var iLat1 = res.rlkHeaders.indexOf('Tag_Latitude');
-      var iLng1 = res.rlkHeaders.indexOf('Tag_Longitude');
-      var rlkOut = [rlkH].concat(rlkRows.map(function(row) {
-        var lat = iLat1 !== -1 ? row[iLat1] : '';
-        var lng = iLng1 !== -1 ? row[iLng1] : '';
-        return row.concat([(lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '']);
-      }));
-      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(rlkOut, null), 'Hasil RLK-RLAK');
-
-      // Sheet 4: Hasil RLU (tambah kolom Link Google Maps Tagging)
-      var rluH = res.rluHeaders.concat(['Link_Maps_Tagging']);
-      var iLat2 = res.rluHeaders.indexOf('Tag_Latitude');
-      var iLng2 = res.rluHeaders.indexOf('Tag_Longitude');
-      var rluOut = [rluH].concat(rluRows.map(function(row) {
-        var lat = iLat2 !== -1 ? row[iLat2] : '';
-        var lng = iLng2 !== -1 ? row[iLng2] : '';
-        return row.concat([(lat && lng) ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '']);
-      }));
-      XLSX.utils.book_append_sheet(wb, aoaToTextSheet_(rluOut, null), 'Hasil RLU');
-
+      var builtOne = buildAdminWorkbook_(fltPet, rlkHeaders, rlkRows, rluHeaders, rluRows);
       var fname = 'Hasil_Rekon_PES_1971_' + scopeTag + '_' + doneTag + '_' + stamp + '.xlsx';
-      XLSX.writeFile(wb, fname);
+      XLSX.writeFile(builtOne.wb, fname);
 
       if (statusEl) {
         statusEl.style.color = 'var(--emerald)';
-        statusEl.textContent = '✓ Excel terunduh (RLK-RLAK: ' + rlkRows.length + ' brs, RLU: ' + rluRows.length + ' brs)';
+        statusEl.textContent = '✓ Excel ' + (fltPet === 'ALL' ? 'Gabungan' : fltPet) + ' terunduh (RLK: ' + builtOne.counts.rlk + ', RLAK: ' + builtOne.counts.rlak + ', RLU: ' + builtOne.counts.rlu + ')';
       }
       showToast('Excel berhasil diunduh: ' + fname, 'success');
     })
@@ -1272,15 +1650,7 @@ function downloadCsv_(headers, rows, filename) {
   rows.forEach(function(r) {
     lines.push(r.map(escCsv).join(','));
   });
-  var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  downloadBlob_(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), filename);
 }
 
 function renderAdminTables() {
@@ -1293,13 +1663,14 @@ function renderAdminTables() {
     return (p.nama_petugas + ' ' + p.kelompok + ' ' + p.wilayah_kecamatan).toLowerCase().indexOf(q) !== -1;
   });
   var pHtml = '<table><thead><tr>' +
-    '<th>Petugas Rekon</th><th>Kelompok</th><th>Wilayah</th><th>SLS</th><th>KK Selesai</th><th>RLU Selesai</th><th>Total Progres</th><th>GPS Tag</th><th>Update Terakhir</th>' +
+    '<th>Petugas Rekon</th><th>Kelompok</th><th>Wilayah</th><th>SLS</th><th>KK Selesai</th><th>RLU Selesai</th><th>Total Progres</th><th>GPS Tag</th><th>Update Terakhir</th><th>Export</th>' +
     '</tr></thead><tbody>';
   pets.forEach(function(p) {
     var tot = p.kkTotal + p.rluTotal;
     var dn = p.kkDone + p.rluDone;
     var gps = p.kkGps + p.rluGps;
     var pct = tot ? ((dn / tot) * 100).toFixed(1) : '0.0';
+    var safePetArg = String(p.nama_petugas || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     pHtml += '<tr>' +
       '<td><strong>' + esc(p.nama_petugas) + '</strong><div style="font-size:11.5px;color:var(--text-muted)">@' + esc(p.username) + '</div></td>' +
       '<td><span class="badge ' + (p.kelompok.indexOf('Mitra') !== -1 ? 'badge-navy' : 'badge-indigo') + '">' + esc(p.kelompok) + '</span></td>' +
@@ -1310,6 +1681,7 @@ function renderAdminTables() {
       '<td><strong>' + pct + '%</strong> (' + dn + '/' + tot + ')<div class="progress-track" style="width:95px"><div class="progress-fill" style="width:' + pct + '%"></div></div></td>' +
       '<td>' + gps + '</td>' +
       '<td class="mono" style="font-size:11.5px">' + esc(p.lastUpdate || '-') + '</td>' +
+      '<td><button type="button" class="btn btn-sm btn-outline" onclick="exportSinglePetugas(\'' + safePetArg + '\')">Excel</button></td>' +
       '</tr>';
   });
   pHtml += '</tbody></table>';
@@ -1345,8 +1717,352 @@ function renderAdminTables() {
 }
 
 // ============================================================================
-// RENDER OFFICER WORKSPACE
+// RENDER OFFICER WORKSPACE & SPATIAL CLUSTERING (KK + RLU DISATUKAN PER SLS)
 // ============================================================================
+var CLUSTER_RADIUS_M = 35;
+
+function parseCoord_(val) {
+  if (val === null || val === undefined || val === '') return null;
+  var n = parseFloat(String(val).trim().replace(',', '.'));
+  if (!isFinite(n) || Math.abs(n) < 0.0001) return null;
+  return n;
+}
+
+function formatDist_(m) {
+  if (m === null || m === undefined || !isFinite(m)) return '';
+  if (m >= 1000) return (m / 1000).toFixed(2) + ' km';
+  return Math.round(m) + ' m';
+}
+
+function setSortMode(mode) {
+  STATE.sortMode = mode || 'cluster';
+  STATE.currentPage = 1;
+  renderRecordList();
+}
+
+function locateAndSortFromMe() {
+  if (!navigator.geolocation) {
+    showToast('Browser perangkat ini tidak mendukung GPS Geolocation.', 'error');
+    return;
+  }
+  var btn = document.getElementById('btnSortMyGps');
+  if (btn) { btn.disabled = true; btn.textContent = 'Mengambil GPS...'; }
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Perbarui Lokasi Saya'; }
+      STATE.myGpsPos = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        acc: Math.round(pos.coords.accuracy),
+        at: nowLocalStr_()
+      };
+      if (STATE.sortMode === 'nama') {
+        STATE.sortMode = 'cluster';
+        var selSort = document.getElementById('fltSort');
+        if (selSort) selSort.value = 'cluster';
+      }
+      STATE.currentPage = 1;
+      renderRecordList();
+      showToast('Daftar diurutkan dari klaster terdekat posisi GPS Anda (±' + STATE.myGpsPos.acc + 'm).', 'success');
+    },
+    function(err) {
+      if (btn) { btn.disabled = false; btn.textContent = STATE.myGpsPos ? 'Perbarui Lokasi Saya' : 'Urutkan dari Lokasi Saya'; }
+      var msg = err.code === 1
+        ? 'Izin lokasi ditolak. Aktifkan izin Lokasi browser untuk mengurutkan dari posisi Anda.'
+        : 'Gagal mengunci GPS. Pastikan GPS HP aktif lalu coba lagi.';
+      showToast(msg, 'error');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+  );
+}
+
+function resetMyGpsSort() {
+  STATE.myGpsPos = null;
+  var btn = document.getElementById('btnSortMyGps');
+  if (btn) btn.textContent = 'Urutkan dari Lokasi Saya';
+  STATE.currentPage = 1;
+  renderRecordList();
+  showToast('Urutan kembali ke rute klaster standar dalam SLS.', 'success');
+}
+
+function wrapKKUnit_(k) {
+  var lat = parseCoord_(k.tagLat) !== null ? parseCoord_(k.tagLat) : parseCoord_(k.latFasih);
+  var lng = parseCoord_(k.tagLng) !== null ? parseCoord_(k.tagLng) : parseCoord_(k.lngFasih);
+  return {
+    _kind: 'kk',
+    _id: k.kkGroupId,
+    _sls: k.idsls,
+    _desa: k.desa || '',
+    _slsName: k.sls || '',
+    _subSls: k.subSls || '',
+    _done: k.statusRekon === 'Selesai',
+    _hasGpsTag: !!k.tagLat,
+    _hasDraft: hasLocalDraft_('kk', k.kkGroupId),
+    _name: (k.namaKkPes || k.namaKkSe || '(Tanpa Nama KK)'),
+    _addr: (k.alamatPes || k.alamatSe || ''),
+    _lat: lat,
+    _lng: lng,
+    data: k
+  };
+}
+
+function wrapRLUUnit_(r) {
+  var lat = parseCoord_(r.tagLat) !== null ? parseCoord_(r.tagLat) : parseCoord_(r.latFasih);
+  var lng = parseCoord_(r.tagLng) !== null ? parseCoord_(r.tagLng) : parseCoord_(r.lngFasih);
+  return {
+    _kind: 'rlu',
+    _id: r.rowId,
+    _sls: r.idsls,
+    _desa: r.desa || '',
+    _slsName: r.sls || '',
+    _subSls: r.subSls || '',
+    _done: r.statusRekon === 'Selesai',
+    _hasGpsTag: !!r.tagLat,
+    _hasDraft: hasLocalDraft_('rlu', r.rowId),
+    _name: (r.namaUsahaPes || r.namaUsahaSe || '(Tanpa Nama Usaha)'),
+    _addr: (r.alamatPes || r.alamatSe || ''),
+    _lat: lat,
+    _lng: lng,
+    data: r
+  };
+}
+
+function clusterOneSlsUnits_(idsls, units, slsLabel, originPos) {
+  var withCoord = [];
+  var noCoord = [];
+  units.forEach(function(u) {
+    if (u._lat !== null && u._lng !== null) withCoord.push(u);
+    else noCoord.push(u);
+  });
+
+  // Urut deterministik sebelum pembentukan klaster agar hasil konsisten
+  withCoord.sort(function(a, b) {
+    if (b._lat !== a._lat) return b._lat - a._lat;
+    if (a._lng !== b._lng) return a._lng - b._lng;
+    if (a._kind !== b._kind) return a._kind === 'kk' ? -1 : 1;
+    return a._name.localeCompare(b._name);
+  });
+
+  // Pengelompokan klaster berbasis centroid (radius <= 35 meter)
+  var clusters = [];
+  withCoord.forEach(function(u) {
+    var best = null;
+    var bestD = Infinity;
+    for (var i = 0; i < clusters.length; i++) {
+      var c = clusters[i];
+      var d = haversineMeters_(u._lat, u._lng, c.lat, c.lng);
+      if (d <= CLUSTER_RADIUS_M && d < bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+    if (best) {
+      best.items.push(u);
+      best.sumLat += u._lat;
+      best.sumLng += u._lng;
+      best.lat = best.sumLat / best.items.length;
+      best.lng = best.sumLng / best.items.length;
+    } else {
+      clusters.push({
+        items: [u],
+        sumLat: u._lat,
+        sumLng: u._lng,
+        lat: u._lat,
+        lng: u._lng
+      });
+    }
+  });
+
+  // Pengurutan rute Nearest-Neighbor antarklaster di dalam SLS
+  var ordered = [];
+  if (clusters.length) {
+    var used = new Array(clusters.length);
+    var curIdx = 0;
+    if (originPos) {
+      var minStart = Infinity;
+      for (var s = 0; s < clusters.length; s++) {
+        var ds = haversineMeters_(originPos.lat, originPos.lng, clusters[s].lat, clusters[s].lng);
+        if (ds < minStart) { minStart = ds; curIdx = s; }
+      }
+    } else {
+      // Titik awal default: klaster terpadat (unit terbanyak, tie-break paling utara-barat) agar outlier jauh tidak muncul di urutan #1
+      for (var k = 1; k < clusters.length; k++) {
+        var cLen = clusters[k].items.length;
+        var bLen = clusters[curIdx].items.length;
+        if (cLen > bLen ||
+           (cLen === bLen && (clusters[k].lat > clusters[curIdx].lat ||
+           (clusters[k].lat === clusters[curIdx].lat && clusters[k].lng < clusters[curIdx].lng)))) {
+          curIdx = k;
+        }
+      }
+    }
+
+    var prevLat = originPos ? originPos.lat : null;
+    var prevLng = originPos ? originPos.lng : null;
+
+    for (var step = 0; step < clusters.length; step++) {
+      used[curIdx] = true;
+      var cl = clusters[curIdx];
+      cl.clusterNo = step + 1;
+      cl.clusterKey = idsls + '#C' + cl.clusterNo;
+      cl.slsLabel = slsLabel;
+      cl.distFromPrevM = (prevLat !== null) ? haversineMeters_(prevLat, prevLng, cl.lat, cl.lng) : null;
+      cl.distFromMeM = originPos ? haversineMeters_(originPos.lat, originPos.lng, cl.lat, cl.lng) : null;
+      ordered.push(cl);
+      prevLat = cl.lat;
+      prevLng = cl.lng;
+
+      // Cari klaster terdekat berikutnya
+      var nextIdx = -1;
+      var bestNextD = Infinity;
+      for (var j = 0; j < clusters.length; j++) {
+        if (used[j]) continue;
+        var dn = haversineMeters_(cl.lat, cl.lng, clusters[j].lat, clusters[j].lng);
+        if (dn < bestNextD) { bestNextD = dn; nextIdx = j; }
+      }
+      if (nextIdx === -1) break;
+      curIdx = nextIdx;
+    }
+  }
+
+  // Susun unit di dalam setiap klaster (KK lebih dulu, lalu Usaha/RLU; urut nama)
+  var flatUnits = [];
+  ordered.forEach(function(cl) {
+    cl.items.sort(function(a, b) {
+      if (a._kind !== b._kind) return a._kind === 'kk' ? -1 : 1;
+      return a._name.localeCompare(b._name);
+    });
+    var kkCnt = cl.items.filter(function(x){ return x._kind === 'kk'; }).length;
+    var rluCnt = cl.items.length - kkCnt;
+    var dnCnt = cl.items.filter(function(x){ return x._done; }).length;
+    var meta = {
+      clusterNo: cl.clusterNo,
+      clusterKey: cl.clusterKey,
+      slsLabel: cl.slsLabel,
+      lat: cl.lat,
+      lng: cl.lng,
+      distFromPrevM: cl.distFromPrevM,
+      distFromMeM: cl.distFromMeM,
+      totalCount: cl.items.length,
+      kkCount: kkCnt,
+      rluCount: rluCnt,
+      doneCount: dnCnt,
+      noCoord: false
+    };
+    cl.items.forEach(function(u) {
+      u._cluster = meta;
+      u._distMeM = originPos ? haversineMeters_(originPos.lat, originPos.lng, u._lat, u._lng) : null;
+      flatUnits.push(u);
+    });
+  });
+
+  // Unit tanpa koordinat awal ditempatkan di bagian akhir SLS (urut alamat & nama)
+  if (noCoord.length) {
+    noCoord.sort(function(a, b) {
+      var addrCmp = a._addr.localeCompare(b._addr);
+      if (addrCmp !== 0) return addrCmp;
+      if (a._kind !== b._kind) return a._kind === 'kk' ? -1 : 1;
+      return a._name.localeCompare(b._name);
+    });
+    var ncKk = noCoord.filter(function(x){ return x._kind === 'kk'; }).length;
+    var ncRlu = noCoord.length - ncKk;
+    var ncDn = noCoord.filter(function(x){ return x._done; }).length;
+    var ncMeta = {
+      clusterNo: 0,
+      clusterKey: idsls + '#NOCOORD',
+      slsLabel: slsLabel,
+      lat: null,
+      lng: null,
+      distFromPrevM: null,
+      distFromMeM: null,
+      totalCount: noCoord.length,
+      kkCount: ncKk,
+      rluCount: ncRlu,
+      doneCount: ncDn,
+      noCoord: true
+    };
+    noCoord.forEach(function(u) {
+      u._cluster = ncMeta;
+      u._distMeM = null;
+      flatUnits.push(u);
+    });
+  }
+
+  // Hitung centroid SLS (berguna saat mode Semua SLS + GPS aktif)
+  var slsDist = Infinity;
+  if (originPos && ordered.length) {
+    slsDist = ordered[0].distFromMeM;
+  }
+  return {
+    units: flatUnits,
+    clusterCount: ordered.length,
+    noCoordCount: noCoord.length,
+    slsDist: slsDist
+  };
+}
+
+function buildClusteredScopedUnits_() {
+  var kkList = getScopedKK_();
+  var rluList = getScopedRLU_();
+  var slsLabelMap = {};
+  var slsOrder = [];
+
+  STATE.slsList.forEach(function(s) {
+    slsLabelMap[s.idsls] = s.desa + ' • ' + s.sls + ' (Sub ' + s.subSls + ')';
+    if (STATE.selectedSls === 'ALL' || STATE.selectedSls === s.idsls) {
+      slsOrder.push(s.idsls);
+    }
+  });
+
+  var bySls = {};
+  kkList.forEach(function(k) {
+    if (!bySls[k.idsls]) bySls[k.idsls] = [];
+    bySls[k.idsls].push(wrapKKUnit_(k));
+    if (slsOrder.indexOf(k.idsls) === -1) {
+      slsOrder.push(k.idsls);
+      slsLabelMap[k.idsls] = k.desa + ' • ' + k.sls + ' (Sub ' + k.subSls + ')';
+    }
+  });
+  rluList.forEach(function(r) {
+    if (!bySls[r.idsls]) bySls[r.idsls] = [];
+    bySls[r.idsls].push(wrapRLUUnit_(r));
+    if (slsOrder.indexOf(r.idsls) === -1) {
+      slsOrder.push(r.idsls);
+      slsLabelMap[r.idsls] = r.desa + ' • ' + r.sls + ' (Sub ' + r.subSls + ')';
+    }
+  });
+
+  var slsBlocks = [];
+  var totalClusters = 0;
+  var totalNoCoord = 0;
+
+  slsOrder.forEach(function(idsls) {
+    var list = bySls[idsls];
+    if (!list || !list.length) return;
+    var res = clusterOneSlsUnits_(idsls, list, slsLabelMap[idsls] || idsls, STATE.myGpsPos);
+    totalClusters += res.clusterCount;
+    totalNoCoord += res.noCoordCount;
+    slsBlocks.push(res);
+  });
+
+  if (STATE.myGpsPos && slsBlocks.length > 1) {
+    slsBlocks.sort(function(a, b) { return a.slsDist - b.slsDist; });
+  }
+
+  var allUnits = [];
+  slsBlocks.forEach(function(b) {
+    for (var i = 0; i < b.units.length; i++) allUnits.push(b.units[i]);
+  });
+
+  return {
+    units: allUnits,
+    totalClusters: totalClusters,
+    totalNoCoord: totalNoCoord,
+    totalKk: kkList.length,
+    totalRlu: rluList.length
+  };
+}
+
 function renderOfficerWorkspace() {
   var kkDone = STATE.kkList.filter(function(k){ return k.statusRekon === 'Selesai'; }).length;
   var kkGps = STATE.kkList.filter(function(k){ return !!k.tagLat; }).length;
@@ -1399,10 +2115,26 @@ function renderOfficerWorkspace() {
     banner.classList.add('hidden');
   }
 
-  document.getElementById('tabBtnKK').textContent = 'Keluarga & AK (' + getScopedKK_().length + ' KK)';
-  document.getElementById('tabBtnRLU').textContent = 'Usaha / RLU (' + getScopedRLU_().length + ')';
-  document.getElementById('tabBtnKK').classList.toggle('active', STATE.workTab === 'kk');
-  document.getElementById('tabBtnRLU').classList.toggle('active', STATE.workTab === 'rlu');
+  var nKk = getScopedKK_().length;
+  var nRlu = getScopedRLU_().length;
+  var btnAll = document.getElementById('tabBtnAll');
+  var btnKk = document.getElementById('tabBtnKK');
+  var btnRlu = document.getElementById('tabBtnRLU');
+  if (btnAll) {
+    btnAll.textContent = 'Semua (' + (nKk + nRlu) + ')';
+    btnAll.classList.toggle('active', STATE.workTab === 'all');
+  }
+  if (btnKk) {
+    btnKk.textContent = 'Keluarga (' + nKk + ')';
+    btnKk.classList.toggle('active', STATE.workTab === 'kk');
+  }
+  if (btnRlu) {
+    btnRlu.textContent = 'Usaha (' + nRlu + ')';
+    btnRlu.classList.toggle('active', STATE.workTab === 'rlu');
+  }
+
+  var selSort = document.getElementById('fltSort');
+  if (selSort && selSort.value !== STATE.sortMode) selSort.value = STATE.sortMode;
 
   updateLocalDraftsBanner_();
   renderRecordList();
@@ -1495,6 +2227,114 @@ function getScopedRLU_() {
   return STATE.rluList.filter(function(r){ return r.idsls === STATE.selectedSls; });
 }
 
+function renderClusterDivider_(cl, showWilayah) {
+  if (cl.noCoord) {
+    return '<div class="cluster-divider no-coord">' +
+      '<div>' +
+        '<div class="cluster-title">Tanpa Koordinat Awal' + (showWilayah ? ' • ' + esc(cl.slsLabel) : '') + '</div>' +
+        '<div class="cluster-meta">' + cl.totalCount + ' unit (' + cl.kkCount + ' KK, ' + cl.rluCount + ' Usaha) • ' + cl.doneCount + '/' + cl.totalCount + ' selesai • Diurutkan per alamat</div>' +
+      '</div>' +
+    '</div>';
+  }
+  var comp = [];
+  if (cl.kkCount) comp.push(cl.kkCount + ' KK');
+  if (cl.rluCount) comp.push(cl.rluCount + ' Usaha');
+  var distTxt = '';
+  if (cl.distFromMeM !== null && cl.distFromMeM !== undefined) {
+    distTxt = ' • ' + formatDist_(cl.distFromMeM) + ' dari Anda';
+  } else if (cl.distFromPrevM !== null && cl.distFromPrevM !== undefined) {
+    distTxt = ' • ↔ ' + formatDist_(cl.distFromPrevM) + ' dari klaster sblm';
+  }
+  var clMaps = 'https://www.google.com/maps?q=' + encodeURIComponent(cl.lat.toFixed(6) + ',' + cl.lng.toFixed(6));
+  return '<div class="cluster-divider">' +
+    '<div>' +
+      '<div class="cluster-title">Klaster Lokasi #' + cl.clusterNo + (showWilayah ? ' <span style="font-weight:600;color:var(--text-muted)">(' + esc(cl.slsLabel) + ')</span>' : '') + '</div>' +
+      '<div class="cluster-meta">' + cl.totalCount + ' unit (' + comp.join(' + ') + ') • ' + cl.doneCount + '/' + cl.totalCount + ' selesai' + distTxt + '</div>' +
+    '</div>' +
+    '<a class="cluster-map-btn" href="' + clMaps + '" target="_blank" rel="noopener">Maps Klaster</a>' +
+  '</div>';
+}
+
+function renderKKCard_(u, noUrut, showWilayah) {
+  var k = u.data;
+  var title = k.namaKkPes || k.namaKkSe || '(Tanpa Nama KK)';
+  var alt = (k.namaKkSe && k.namaKkPes && k.namaKkSe !== k.namaKkPes) ? ('SE: ' + k.namaKkSe + ' | PES: ' + k.namaKkPes) : '';
+  var addr = k.alamatPes || k.alamatSe || '-';
+  var akNeed = k.members.filter(function(m){ return m.statusRlak && m.statusRlak !== 'Match'; }).length;
+  var latShow = k.tagLat || k.latFasih;
+  var lngShow = k.tagLng || k.lngFasih;
+  var mapsUrl = (latShow && lngShow) ? ('https://www.google.com/maps?q=' + encodeURIComponent(latShow + ',' + lngShow)) : '';
+  var mapsLabel = k.tagLat ? 'Maps GPS' : 'Maps FASIH';
+
+  return '<div class="rec-card kind-kk ' + (k.statusRekon === 'Selesai' ? 'done' : '') + '">' +
+    '<div class="rec-top"><div>' +
+      '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
+      (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
+    '</div>' +
+      '<span class="badge ' + (k.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
+      (k.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
+    '</div>' +
+    '<div class="rec-badges">' +
+      '<span class="badge badge-type-kk">KK / RLK-RLAK</span>' +
+      statusBadge('RLK: ' + k.statusRlk, k.statusRlk) +
+      '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon)</span>' +
+      (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+      (u._distMeM !== null ? '<span class="badge badge-slate">~' + formatDist_(u._distMeM) + '</span>' : '') +
+      (u._hasDraft ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
+    '</div>' +
+    '<div class="rec-meta">' +
+      '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
+      (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(k.desa) + ' • ' + esc(k.sls) + ' (Sub ' + esc(k.subSls) + ')</div>' : '') +
+    '</div>' +
+    '<div class="rec-actions">' +
+      (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">' + mapsLabel + '</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
+      '<button class="btn btn-sm btn-verif ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
+        (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+      '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderRLUCard_(u, noUrut, showWilayah) {
+  var r = u.data;
+  var title = r.namaUsahaPes || r.namaUsahaSe || '(Tanpa Nama Usaha)';
+  var alt = (r.namaUsahaSe && r.namaUsahaPes && r.namaUsahaSe !== r.namaUsahaPes) ? ('SE: ' + r.namaUsahaSe + ' | PES: ' + r.namaUsahaPes) : '';
+  var addr = r.alamatPes || r.alamatSe || '-';
+  var ownerInfo = [r.kepalaKeluarga ? 'KK: ' + r.kepalaKeluarga : '', r.namaPemilik ? 'Pemilik: ' + r.namaPemilik : ''].filter(Boolean).join(' • ');
+  var latShow = r.tagLat || r.latFasih;
+  var lngShow = r.tagLng || r.lngFasih;
+  var mapsUrl = (latShow && lngShow) ? ('https://www.google.com/maps?q=' + encodeURIComponent(latShow + ',' + lngShow)) : '';
+  var mapsLabel = r.tagLat ? 'Maps GPS' : 'Maps FASIH';
+
+  return '<div class="rec-card kind-rlu ' + (r.statusRekon === 'Selesai' ? 'done' : '') + '">' +
+    '<div class="rec-top"><div>' +
+      '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
+      (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
+    '</div>' +
+      '<span class="badge ' + (r.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
+      (r.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
+    '</div>' +
+    '<div class="rec-badges">' +
+      '<span class="badge badge-type-rlu">USAHA / RLU</span>' +
+      statusBadge('RLU: ' + r.statusRlu, r.statusRlu) +
+      (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
+      (u._distMeM !== null ? '<span class="badge badge-slate">~' + formatDist_(u._distMeM) + '</span>' : '') +
+      (u._hasDraft ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
+    '</div>' +
+    '<div class="rec-meta">' +
+      (ownerInfo ? '<div><strong>' + esc(ownerInfo) + '</strong></div>' : '') +
+      '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
+      (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(r.desa) + ' • ' + esc(r.sls) + ' (Sub ' + esc(r.subSls) + ')</div>' : '') +
+    '</div>' +
+    '<div class="rec-actions">' +
+      (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">' + mapsLabel + '</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
+      '<button class="btn btn-sm btn-verif ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
+        (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
+      '</button>' +
+    '</div>' +
+  '</div>';
+}
+
 function renderRecordList() {
   var selPer = document.getElementById('selPerPage');
   if (selPer && Number(selPer.value) !== STATE.perPage) {
@@ -1505,37 +2345,71 @@ function renderRecordList() {
   var fltDone = document.getElementById('fltDone').value;
   var fltStatus = document.getElementById('fltStatus').value;
 
-  var items = [];
-  if (STATE.workTab === 'kk') {
-    items = getScopedKK_().filter(function(k) {
-      if (fltDone === 'Belum' && k.statusRekon === 'Selesai') return false;
-      if (fltDone === 'Selesai' && k.statusRekon !== 'Selesai') return false;
-      if (fltDone === 'NO_GPS' && !!k.tagLat) return false;
-      if (fltDone === 'HAS_DRAFT' && !hasLocalDraft_('kk', k.kkGroupId)) return false;
+  var clustered = buildClusteredScopedUnits_();
+
+  // Update info bar rute koordinat
+  var routeInfo = document.getElementById('gpsRouteInfo');
+  var btnReset = document.getElementById('btnResetMyGps');
+  if (btnReset) btnReset.classList.toggle('hidden', !STATE.myGpsPos);
+  if (routeInfo) {
+    var baseSummary = clustered.totalClusters + ' klaster koordinat (radius ≤ ' + CLUSTER_RADIUS_M + 'm)' +
+      (clustered.totalNoCoord ? ' + ' + clustered.totalNoCoord + ' tanpa koordinat' : '');
+    if (STATE.myGpsPos) {
+      routeInfo.innerHTML = '<strong style="color:var(--emerald)">✓ Diurutkan dari lokasi GPS Anda (±' + STATE.myGpsPos.acc + 'm)</strong> • ' + baseSummary;
+    } else {
+      routeInfo.innerHTML = '<strong>Rute Klaster Koordinat:</strong> ' + baseSummary + ' • KK &amp; Usaha disatukan.';
+    }
+  }
+
+  // Terapkan filter jenis (all / kk / rlu), progres, status, dan pencarian
+  var items = clustered.units.filter(function(u) {
+    if (STATE.workTab === 'kk' && u._kind !== 'kk') return false;
+    if (STATE.workTab === 'rlu' && u._kind !== 'rlu') return false;
+    if (fltDone === 'Belum' && u._done) return false;
+    if (fltDone === 'Selesai' && !u._done) return false;
+    if (fltDone === 'NO_GPS' && u._hasGpsTag) return false;
+    if (fltDone === 'HAS_DRAFT' && !u._hasDraft) return false;
+
+    if (u._kind === 'kk') {
+      var k = u.data;
       if (fltStatus !== 'ALL') {
         var hasSt = k.statusRlk === fltStatus || k.members.some(function(m){ return m.statusRlak === fltStatus; });
         if (!hasSt) return false;
       }
       if (q) {
         var akNames = k.members.map(function(m){ return (m.namaAkSe || '') + ' ' + (m.namaAkPes || ''); }).join(' ');
-        var hay = (k.namaKkSe + ' ' + k.namaKkPes + ' ' + k.alamatSe + ' ' + k.alamatPes + ' ' + k.desa + ' ' + k.sls + ' ' + akNames).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        var hayK = (k.namaKkSe + ' ' + k.namaKkPes + ' ' + k.alamatSe + ' ' + k.alamatPes + ' ' + k.desa + ' ' + k.sls + ' ' + akNames).toLowerCase();
+        if (hayK.indexOf(q) === -1) return false;
       }
-      return true;
-    });
-  } else {
-    items = getScopedRLU_().filter(function(r) {
-      if (fltDone === 'Belum' && r.statusRekon === 'Selesai') return false;
-      if (fltDone === 'Selesai' && r.statusRekon !== 'Selesai') return false;
-      if (fltDone === 'NO_GPS' && !!r.tagLat) return false;
-      if (fltDone === 'HAS_DRAFT' && !hasLocalDraft_('rlu', r.rowId)) return false;
+    } else {
+      var r = u.data;
       if (fltStatus !== 'ALL' && r.statusRlu !== fltStatus) return false;
       if (q) {
-        var hay = (r.namaUsahaSe + ' ' + r.namaUsahaPes + ' ' + r.alamatSe + ' ' + r.alamatPes + ' ' + r.kepalaKeluarga + ' ' + r.namaPemilik + ' ' + r.nikSe + ' ' + r.nikPes + ' ' + r.desa).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        var hayR = (r.namaUsahaSe + ' ' + r.namaUsahaPes + ' ' + r.alamatSe + ' ' + r.alamatPes + ' ' + r.kepalaKeluarga + ' ' + r.namaPemilik + ' ' + r.nikSe + ' ' + r.nikPes + ' ' + r.desa + ' ' + r.sls).toLowerCase();
+        if (hayR.indexOf(q) === -1) return false;
       }
-      return true;
+    }
+    return true;
+  });
+
+  // Terapkan mode pengurutan
+  if (STATE.sortMode === 'nama') {
+    items.sort(function(a, b) {
+      return a._name.localeCompare(b._name);
     });
+  } else if (STATE.sortMode === 'belum') {
+    // Kelompokkan klaster yang masih memiliki unit Belum Selesai di urutan depan (tetap jaga urutan rute klaster)
+    var clusterHasBelum = {};
+    items.forEach(function(u) {
+      if (!u._done) clusterHasBelum[u._cluster.clusterKey] = true;
+    });
+    var belumClusters = [];
+    var doneClusters = [];
+    items.forEach(function(u) {
+      if (clusterHasBelum[u._cluster.clusterKey]) belumClusters.push(u);
+      else doneClusters.push(u);
+    });
+    items = belumClusters.concat(doneClusters);
   }
 
   var totalItems = items.length;
@@ -1546,85 +2420,26 @@ function renderRecordList() {
   var startIdx = (STATE.currentPage - 1) * STATE.perPage;
   var endIdx = Math.min(startIdx + STATE.perPage, totalItems);
   var shown = items.slice(startIdx, endIdx);
-  var unitLabel = STATE.workTab === 'kk' ? 'Keluarga (KK)' : 'Usaha (RLU)';
+  var unitLabel = STATE.workTab === 'all' ? 'Unit (KK + Usaha)' : (STATE.workTab === 'kk' ? 'Keluarga (KK)' : 'Usaha (RLU)');
 
   document.getElementById('listCountInfo').textContent = totalItems
     ? ('Data ' + (startIdx + 1) + '–' + endIdx + ' dari ' + totalItems + ' ' + unitLabel + ' (Hal ' + STATE.currentPage + '/' + totalPages + ')')
     : ('0 ' + unitLabel + ' ditemukan');
 
   var showWilayah = (STATE.selectedSls === 'ALL');
+  var showClusterHeaders = (STATE.sortMode !== 'nama');
   var html = '';
   if (!shown.length) {
     html = '<div class="loading-box" style="background:#fff;border:1px solid var(--border);border-radius:12px;">Tidak ada data yang cocok dengan filter saat ini.</div>';
-  } else if (STATE.workTab === 'kk') {
-    shown.forEach(function(k, idx) {
-      var noUrut = startIdx + idx + 1;
-      var title = k.namaKkPes || k.namaKkSe || '(Tanpa Nama KK)';
-      var alt = (k.namaKkSe && k.namaKkPes && k.namaKkSe !== k.namaKkPes) ? ('SE: ' + k.namaKkSe + ' | PES: ' + k.namaKkPes) : '';
-      var addr = k.alamatPes || k.alamatSe || '-';
-      var akNeed = k.members.filter(function(m){ return m.statusRlak && m.statusRlak !== 'Match'; }).length;
-      var mapsUrl = (k.latFasih && k.lngFasih) ? ('https://www.google.com/maps?q=' + encodeURIComponent(k.latFasih + ',' + k.lngFasih)) : '';
-
-      html += '<div class="rec-card ' + (k.statusRekon === 'Selesai' ? 'done' : '') + '">' +
-        '<div class="rec-top"><div>' +
-          '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
-          (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
-        '</div>' +
-          '<span class="badge ' + (k.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
-          (k.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
-        '</div>' +
-        '<div class="rec-badges">' +
-          statusBadge('RLK: ' + k.statusRlk, k.statusRlk) +
-          '<span class="badge badge-navy">' + k.members.length + ' AK (' + akNeed + ' rekon)</span>' +
-          (k.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(k.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
-          (hasLocalDraft_('kk', k.kkGroupId) ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
-        '</div>' +
-        '<div class="rec-meta">' +
-          '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
-          (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(k.desa) + ' • ' + esc(k.sls) + ' (Sub ' + esc(k.subSls) + ')</div>' : '') +
-        '</div>' +
-        '<div class="rec-actions">' +
-          (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
-          '<button class="btn btn-sm btn-verif ' + (k.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openKKModal(\'' + esc(k.kkGroupId) + '\')">' +
-            (k.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
-          '</button>' +
-        '</div>' +
-      '</div>';
-    });
   } else {
-    shown.forEach(function(r, idx) {
+    var lastClusterKey = null;
+    shown.forEach(function(u, idx) {
       var noUrut = startIdx + idx + 1;
-      var title = r.namaUsahaPes || r.namaUsahaSe || '(Tanpa Nama Usaha)';
-      var alt = (r.namaUsahaSe && r.namaUsahaPes && r.namaUsahaSe !== r.namaUsahaPes) ? ('SE: ' + r.namaUsahaSe + ' | PES: ' + r.namaUsahaPes) : '';
-      var addr = r.alamatPes || r.alamatSe || '-';
-      var ownerInfo = [r.kepalaKeluarga ? 'KK: ' + r.kepalaKeluarga : '', r.namaPemilik ? 'Pemilik: ' + r.namaPemilik : ''].filter(Boolean).join(' • ');
-      var mapsUrl = (r.latFasih && r.lngFasih) ? ('https://www.google.com/maps?q=' + encodeURIComponent(r.latFasih + ',' + r.lngFasih)) : '';
-
-      html += '<div class="rec-card ' + (r.statusRekon === 'Selesai' ? 'done' : '') + '">' +
-        '<div class="rec-top"><div>' +
-          '<h3 class="rec-name"><span class="rec-num">#' + noUrut + '</span>' + esc(title) + '</h3>' +
-          (alt ? '<div class="rec-alt">' + esc(alt) + '</div>' : '') +
-        '</div>' +
-          '<span class="badge ' + (r.statusRekon === 'Selesai' ? 'badge-green' : 'badge-slate') + '">' +
-          (r.statusRekon === 'Selesai' ? '✓ Selesai' : 'Belum') + '</span>' +
-        '</div>' +
-        '<div class="rec-badges">' +
-          statusBadge('RLU: ' + r.statusRlu, r.statusRlu) +
-          (r.tagLat ? '<span class="badge badge-green">GPS ✓ (±' + esc(r.tagAcc || '?') + 'm)</span>' : '<span class="badge badge-amber">Belum GPS</span>') +
-          (hasLocalDraft_('rlu', r.rowId) ? '<span class="badge badge-rose">Draft Lokal</span>' : '') +
-        '</div>' +
-        '<div class="rec-meta">' +
-          (ownerInfo ? '<div><strong>' + esc(ownerInfo) + '</strong></div>' : '') +
-          '<div><strong>Alamat:</strong> ' + esc(addr) + '</div>' +
-          (showWilayah ? '<div><strong>Wilayah:</strong> ' + esc(r.desa) + ' • ' + esc(r.sls) + ' (Sub ' + esc(r.subSls) + ')</div>' : '') +
-        '</div>' +
-        '<div class="rec-actions">' +
-          (mapsUrl ? '<a class="btn btn-sm btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">Maps FASIH</a>' : '<span class="badge badge-slate">No GPS Awal</span>') +
-          '<button class="btn btn-sm btn-verif ' + (r.statusRekon === 'Selesai' ? 'btn-outline' : 'btn-primary') + '" onclick="openRLUModal(\'' + esc(r.rowId) + '\')">' +
-            (r.statusRekon === 'Selesai' ? 'Lihat / Edit' : 'Verifikasi &amp; Tag GPS') +
-          '</button>' +
-        '</div>' +
-      '</div>';
+      if (showClusterHeaders && u._cluster && u._cluster.clusterKey !== lastClusterKey) {
+        html += renderClusterDivider_(u._cluster, showWilayah);
+        lastClusterKey = u._cluster.clusterKey;
+      }
+      html += (u._kind === 'kk') ? renderKKCard_(u, noUrut, showWilayah) : renderRLUCard_(u, noUrut, showWilayah);
     });
   }
 
